@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kembara BM Tahun 3 — Permainan Comel Bahasa Melayu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (comel & bulat untuk kanak-kanak) & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           GAYA ASAS & TEMA KANAK-KANAK COMEL (PORTRAIT MOBILE)
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            background: linear-gradient(160deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 100%);
+        }
+
+        /* Bingkai Telefon Potret Responsif */
+        #app-shell {
+            width: 100%;
+            height: 100dvh;
+            max-width: 440px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 40%, #f0fdf4 100%);
+            box-shadow: 0 25px 60px rgba(14, 116, 144, 0.25);
+        }
+
+        @media (min-width: 500px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: radial-gradient(circle at top left, #93c5fd, #fbcfe8 50%, #fde68a 100%);
+            }
+            #app-shell {
+                height: 94dvh;
+                max-height: 860px;
+                border-radius: 38px;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        /* Animasi Comel */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes bounceCute {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.03); }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        @keyframes cloudDrift {
+            0% { transform: translateX(-15%); }
+            50% { transform: translateX(15%); }
+            100% { transform: translateX(-15%); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+        }
+        @keyframes freezeShimmer {
+            0%, 100% { box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.7); }
+            50% { box-shadow: inset 0 0 42px rgba(125, 211, 252, 0.95); }
+        }
+
+        .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+        .anim-bounce { animation: bounceCute 2s ease-in-out infinite; }
+        .anim-wiggle { animation: wiggle 2.6s ease-in-out infinite; }
+        .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .anim-shake { animation: shakeWrong 0.4s ease-in-out; }
+        .anim-cloud { animation: cloudDrift 16s ease-in-out infinite; }
+        .anim-pulse-gold { animation: pulseGlow 1.8s infinite; }
+        .frozen-overlay { animation: freezeShimmer 1.4s infinite; }
+
+        /* Butang 3D Comel & Empuk (Squishy Game Buttons) */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            border-bottom-width: 5px;
+            cursor: pointer;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+        .btn-3d:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        /* Skrol Kemas Tanpa Bar Skrol Hodoh */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Kad Memori 3D Flip */
+        .mem-card {
+            perspective: 700px;
+            cursor: pointer;
+        }
+        .mem-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .mem-card.flipped .mem-card-inner,
+        .mem-card.matched .mem-card-inner {
+            transform: rotateY(180deg);
+        }
+        .mem-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .mem-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Belon Terbang */
+        .balloon-item {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+            touch-action: manipulation;
+        }
+        .balloon-item:active {
+            transform: scale(0.88);
+        }
+
+        /* Konfeti Zarah */
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 80;
+        }
+
+        /* Efek Teks Terapung (+100!) */
+        @keyframes floatScore {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-55px) scale(1.2); opacity: 0; }
+        }
+        .floating-score {
+            position: absolute;
+            pointer-events: none;
+            font-weight: 700;
+            z-index: 75;
+            animation: floatScore 0.9s ease-out forwards;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- =========================================================
+         BINGKAI UTAMA APLIKASI MUDAH ALIH (POTRAIT)
+         ========================================================= -->
+    <div id="app-shell">
+
+        <!-- Lapisan Kesan Beku Masa -->
+        <div id="freeze-fx" class="pointer-events-none absolute inset-0 z-40 hidden rounded-[30px] frozen-overlay border-4 border-sky-300/80">
+            <div class="absolute top-16 left-1/2 -translate-x-1/2 bg-sky-500/90 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+                <span>❄️</span> MASA DIBEKUKAN!
+            </div>
+        </div>
+
+        <!-- Bekas Konfeti & Skor Terapung -->
+        <div id="fx-layer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
+
+        <!-- =====================================================
+             SKRIN 1: LAMAN UTAMA (HOME / SPLASH)
+             ===================================================== -->
+        <section id="screen-home" class="relative flex-1 flex flex-col justify-between p-5 overflow-hidden">
+            <!-- Awan Dekoratif -->
+            <div class="pointer-events-none absolute top-6 left-4 opacity-80 anim-cloud">
+                <svg width="90" height="45" viewBox="0 0 90 45"><path d="M20 40h50a15 15 0 0 0 2-30 22 22 0 0 0-42-4A16 16 0 0 0 20 40z" fill="#fff"/></svg>
+            </div>
+            <div class="pointer-events-none absolute top-20 right-2 opacity-75 anim-cloud" style="animation-delay:-6s">
+                <svg width="75" height="38" viewBox="0 0 90 45"><path d="M20 40h50a15 15 0 0 0 2-30 22 22 0 0 0-42-4A16 16 0 0 0 20 40z" fill="#fff"/></svg>
+            </div>
+
+            <!-- Bar Atas (Bunyi & Statistik Ringkas) -->
+            <div class="relative z-10 flex items-center justify-between">
+                <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full shadow-sm border-2 border-amber-200">
+                    <span class="text-lg">🪙</span>
+                    <span id="home-coins" class="font-bold text-amber-600 text-sm">120</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="text-lg">⭐</span>
+                    <span id="home-stars" class="font-bold text-yellow-500 text-sm">0/18</span>
+                </div>
+                <button onclick="SoundFX.toggleMute()" id="btn-mute-home" class="btn-3d bg-white border-sky-200 text-sky-600 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm text-xl" aria-label="Tukar Bunyi">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Tajuk & Maskot Kiko si Kancil -->
+            <div class="relative z-10 flex flex-col items-center text-center my-auto py-2">
+                <div class="inline-flex items-center gap-1.5 bg-emerald-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm mb-3 tracking-wide">
+                    <span>🇲🇾</span> KSSR BAHASA MELAYU TAHUN 3
+                </div>
+
+                <h1 class="text-4xl font-bold text-sky-900 leading-tight drop-shadow-sm">
+                    Kembara <span class="text-rose-500">BM</span><br>
+                    <span class="text-amber-500">Tahun 3!</span>
+                </h1>
+                <p class="text-sky-700 text-sm font-semibold mt-1.5 max-w-[280px]">
+                    Belajar tatabahasa, penjodoh bilangan & simpulan bahasa bersama Kiko!
+                </p>
+
+                <!-- Maskot Kiko SVG Comel -->
+                <div class="mt-4 mb-2 relative anim-float">
+                    <div id="home-mascot-slot" class="w-44 h-44 mx-auto drop-shadow-xl"></div>
+                    <div class="absolute -right-4 top-2 bg-white px-3 py-1.5 rounded-2xl rounded-bl-none shadow-md border-2 border-pink-200 text-xs font-bold text-pink-600 anim-wiggle">
+                        Jom main! ✨
+                    </div>
+                </div>
+
+                <!-- Rekod Skor Tertinggi -->
+                <div class="bg-white/80 px-4 py-1.5 rounded-full text-xs font-bold text-indigo-700 border border-indigo-100 shadow-sm mt-1">
+                    🏆 Jumlah Markah: <span id="home-total-score">0</span>
+                </div>
+            </div>
+
+            <!-- Butang Utama Laman Utama -->
+            <div class="relative z-10 flex flex-col gap-3 pb-2">
+                <button onclick="App.goTo('map')" class="btn-3d w-full py-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-700 text-white text-xl font-bold shadow-lg flex items-center justify-center gap-2 anim-pulse-gold">
+                    <span>🚀</span> MULA KEMBARA!
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="App.goTo('shop')" class="btn-3d py-3 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-400 border-amber-600 text-amber-950 font-bold text-sm shadow flex items-center justify-center gap-1.5">
+                        <span>🛍️</span> Kedai Power-Up
+                    </button>
+                    <button onclick="App.goTo('badges')" class="btn-3d py-3 rounded-2xl bg-gradient-to-b from-violet-400 to-violet-500 border-violet-700 text-white font-bold text-sm shadow flex items-center justify-center gap-1.5">
+                        <span>🏆</span> Lencana Saya
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 2: PETA KEMBARA (6 TAHAP & PELBAGAI MINIGAMES)
+             ===================================================== -->
+        <section id="screen-map" class="hidden flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-100">
+            <!-- Header Peta -->
+            <div class="px-4 pt-4 pb-3 bg-white/90 backdrop-blur-md shadow-sm rounded-b-3xl z-10 flex items-center justify-between border-b-2 border-sky-100">
+                <button onclick="App.goTo('home')" class="btn-3d bg-sky-100 border-sky-300 text-sky-700 px-3 py-2 rounded-2xl font-bold text-sm">
+                    🏠 Utama
+                </button>
+                <div class="text-center">
+                    <h2 class="text-lg font-bold text-sky-900 leading-none">Peta Kembara</h2>
+                    <p class="text-[11px] font-semibold text-emerald-600 mt-0.5">Pilih Pulau & Minigame!</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-amber-100 px-3 py-1.5 rounded-2xl border border-amber-300">
+                    <span>🪙</span>
+                    <span id="map-coins" class="font-bold text-amber-700 text-sm">120</span>
+                </div>
+            </div>
+
+            <!-- Laluan Pulau Berkelok (Boleh Skrol Secara Menegak) -->
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-5 relative">
+                <!-- Banner Kiko Tips -->
+                <div class="bg-white/90 rounded-3xl p-3 mb-4 shadow-sm border-2 border-sky-200 flex items-center gap-3">
+                    <div id="map-mascot-mini" class="w-12 h-12 shrink-0"></div>
+                    <div class="text-xs text-slate-700 leading-snug">
+                        <span class="font-bold text-sky-800 block">Hai Adik Hebat! 🌟</span>
+                        Kumpul 3 bintang pada setiap tahap untuk membuka semua lencana Juara BM Tahun 3!
+                    </div>
+                </div>
+
+                <!-- Senarai Kad Tahap -->
+                <div id="map-levels-container" class="flex flex-col gap-4 pb-6">
+                    <!-- Dijana secara dinamik oleh JavaScript -->
+                </div>
+            </div>
+
+            <!-- Bar Navigasi Bawah -->
+            <nav class="bg-white/95 border-t-2 border-sky-100 px-4 py-2.5 flex items-center justify-around shadow-inner">
+                <button onclick="App.goTo('map')" class="flex flex-col items-center text-sky-600 font-bold text-xs">
+                    <span class="text-xl">🗺️</span><span>Peta</span>
+                </button>
+                <button onclick="App.goTo('shop')" class="flex flex-col items-center text-slate-500 hover:text-amber-600 font-bold text-xs">
+                    <span class="text-xl">🛍️</span><span>Kedai</span>
+                </button>
+                <button onclick="App.goTo('badges')" class="flex flex-col items-center text-slate-500 hover:text-violet-600 font-bold text-xs">
+                    <span class="text-xl">🏆</span><span>Lencana</span>
+                </button>
+                <button onclick="App.confirmReset()" class="flex flex-col items-center text-slate-400 hover:text-rose-500 font-bold text-xs">
+                    <span class="text-xl">⚙️</span><span>Tetapan</span>
+                </button>
+            </nav>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 3: ARENA PERMAINAN (MINIGAME STAGE + POWER-UPS)
+             ===================================================== -->
+        <section id="screen-game" class="hidden flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-sky-100 via-white to-amber-50">
+            <!-- HUD Atas -->
+            <div class="px-3.5 pt-3 pb-2 bg-white/95 shadow-sm rounded-b-3xl border-b-2 border-sky-100 z-20">
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="Game.exitToMap()" class="btn-3d bg-rose-100 border-rose-300 text-rose-600 w-9 h-9 rounded-xl font-bold flex items-center justify-center text-sm">
+                        ✕
+                    </button>
+
+                    <!-- Nyawa & Kombo -->
+                    <div class="flex items-center gap-2">
+                        <div id="hud-hearts" class="flex items-center gap-0.5 text-base bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
+                            ❤️❤️❤️
+                        </div>
+                        <div id="hud-combo" class="hidden bg-orange-100 text-orange-600 border border-orange-300 px-2 py-1 rounded-full text-xs font-bold anim-pop">
+                            🔥 x2
+                        </div>
+                        <div id="hud-2x-badge" class="hidden bg-yellow-300 text-yellow-950 px-2 py-1 rounded-full text-xs font-bold anim-bounce">
+                            ⚡2X
+                        </div>
+                    </div>
+
+                    <!-- Skor Semasa -->
+                    <div class="bg-amber-100 border border-amber-300 px-3 py-1 rounded-full flex items-center gap-1">
+                        <span class="text-sm">⭐</span>
+                        <span id="hud-score" class="font-bold text-amber-800 text-sm">0</span>
+                    </div>
+                </div>
+
+                <!-- Tajuk Tahap & Bar Kemajuan + Masa -->
+                <div class="mt-2 flex items-center justify-between text-[11px] font-bold text-sky-800 px-1">
+                    <span id="hud-level-name" class="truncate max-w-[190px]">Tahap 1: Pulau Kata Nama</span>
+                    <span id="hud-progress-text" class="text-emerald-600">Soalan 1/5</span>
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                    <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+                    </div>
+                    <div id="hud-timer-pill" class="flex items-center gap-1 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full min-w-[54px] justify-center">
+                        <span>⏱️</span><span id="hud-timer">30s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENTAS MINIGAME DINAMIK -->
+            <div id="game-stage" class="flex-1 flex flex-col p-3.5 overflow-y-auto no-scrollbar relative">
+                <!-- Kandungan minigame dijana di sini -->
+            </div>
+
+            <!-- DOK POWER-UP BAWAH -->
+            <div class="px-3 pt-2 pb-3 bg-white/95 border-t-2 border-sky-100 z-20">
+                <div class="grid grid-cols-4 gap-2">
+                    <button id="pu-fifty" onclick="Game.usePowerUp('fifty')" class="btn-3d relative bg-gradient-to-b from-pink-100 to-pink-200 border-pink-400 rounded-2xl py-1.5 px-1 flex flex-col items-center">
+                        <span class="text-lg leading-none">✂️</span>
+                        <span class="text-[10px] font-bold text-pink-900 mt-0.5">50:50</span>
+                        <span id="count-fifty" class="absolute -top-1.5 -right-1 bg-pink-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">3</span>
+                    </button>
+                    <button id="pu-freeze" onclick="Game.usePowerUp('freeze')" class="btn-3d relative bg-gradient-to-b from-sky-100 to-sky-200 border-sky-400 rounded-2xl py-1.5 px-1 flex flex-col items-center">
+                        <span class="text-lg leading-none">❄️</span>
+                        <span class="text-[10px] font-bold text-sky-900 mt-0.5">Beku</span>
+                        <span id="count-freeze" class="absolute -top-1.5 -right-1 bg-sky-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">3</span>
+                    </button>
+                    <button id="pu-double" onclick="Game.usePowerUp('double')" class="btn-3d relative bg-gradient-to-b from-amber-100 to-amber-200 border-amber-400 rounded-2xl py-1.5 px-1 flex flex-col items-center">
+                        <span class="text-lg leading-none">⚡</span>
+                        <span class="text-[10px] font-bold text-amber-900 mt-0.5">2x Skor</span>
+                        <span id="count-double" class="absolute -top-1.5 -right-1 bg-amber-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">3</span>
+                    </button>
+                    <button id="pu-hint" onclick="Game.usePowerUp('hint')" class="btn-3d relative bg-gradient-to-b from-violet-100 to-violet-200 border-violet-400 rounded-2xl py-1.5 px-1 flex flex-col items-center">
+                        <span class="text-lg leading-none">💡</span>
+                        <span class="text-[10px] font-bold text-violet-900 mt-0.5">Petunjuk</span>
+                        <span id="count-hint" class="absolute -top-1.5 -right-1 bg-violet-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">3</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 4: KEPUTUSAN TAHAP (RESULT)
+             ===================================================== -->
+        <section id="screen-result" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-amber-100 via-yellow-50 to-sky-100 overflow-y-auto">
+            <div class="w-full bg-white rounded-[32px] p-6 shadow-xl border-4 border-amber-200 anim-pop">
+                <div id="res-mascot" class="w-28 h-28 mx-auto -mt-14 mb-2 drop-shadow-md anim-bounce"></div>
+                <h2 id="res-title" class="text-3xl font-bold text-sky-900">Tahniah Adik! 🎉</h2>
+                <p id="res-subtitle" class="text-sm font-semibold text-slate-500 mt-1">Kamu memang hebat dalam Bahasa Melayu!</p>
+
+                <!-- Paparan 3 Bintang -->
+                <div id="res-stars" class="flex items-center justify-center gap-3 my-4 text-5xl">
+                    <span>⭐</span><span>⭐</span><span>⭐</span>
+                </div>
+
+                <!-- Kotak Statistik -->
+                <div class="grid grid-cols-3 gap-2 bg-sky-50 p-3 rounded-2xl border border-sky-100 mb-5">
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400">MARKAH</div>
+                        <div id="res-score" class="text-lg font-bold text-sky-700">450</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400">KETEPATAN</div>
+                        <div id="res-acc" class="text-lg font-bold text-emerald-600">100%</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400">SYILING</div>
+                        <div id="res-coins" class="text-lg font-bold text-amber-600">+45 🪙</div>
+                    </div>
+                </div>
+
+                <!-- Butang Tindakan -->
+                <div class="flex flex-col gap-2.5">
+                    <button id="btn-next-level" onclick="Game.nextLevel()" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-700 text-white font-bold text-base shadow">
+                        Tahap Seterusnya ➡️
+                    </button>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="Game.replayLevel()" class="btn-3d py-3 rounded-2xl bg-amber-300 border-amber-500 text-amber-950 font-bold text-sm">
+                            🔄 Main Semula
+                        </button>
+                        <button onclick="App.goTo('map')" class="btn-3d py-3 rounded-2xl bg-sky-200 border-sky-400 text-sky-900 font-bold text-sm">
+                            🗺️ Peta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 5: KEDAI POWER-UP
+             ===================================================== -->
+        <section id="screen-shop" class="hidden flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-amber-100 via-orange-50 to-yellow-50">
+            <div class="px-4 pt-4 pb-3 bg-white/90 shadow-sm rounded-b-3xl flex items-center justify-between border-b-2 border-amber-200">
+                <button onclick="App.goTo('map')" class="btn-3d bg-amber-100 border-amber-300 text-amber-800 px-3 py-2 rounded-2xl font-bold text-sm">
+                    ⬅️ Peta
+                </button>
+                <h2 class="text-lg font-bold text-amber-900">🛍️ Kedai Power-Up</h2>
+                <div class="flex items-center gap-1 bg-amber-100 px-3 py-1.5 rounded-2xl border border-amber-300">
+                    <span>🪙</span>
+                    <span id="shop-coins" class="font-bold text-amber-700 text-sm">120</span>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-3">
+                <div class="bg-white/85 rounded-2xl p-3 border-2 border-amber-200 text-xs text-amber-900 font-semibold text-center">
+                    Gunakan syiling hasil permainan untuk membeli kuasa ajaib membantu kamu di setiap tahap! ✨
+                </div>
+                <div id="shop-items-container" class="flex flex-col gap-3 pb-4"></div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 6: LENCANA SAYA (ACHIEVEMENTS)
+             ===================================================== -->
+        <section id="screen-badges" class="hidden flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-violet-100 via-fuchsia-50 to-pink-50">
+            <div class="px-4 pt-4 pb-3 bg-white/90 shadow-sm rounded-b-3xl flex items-center justify-between border-b-2 border-violet-200">
+                <button onclick="App.goTo('map')" class="btn-3d bg-violet-100 border-violet-300 text-violet-800 px-3 py-2 rounded-2xl font-bold text-sm">
+                    ⬅️ Peta
+                </button>
+                <h2 class="text-lg font-bold text-violet-900">🏆 Lencana Saya</h2>
+                <div class="bg-violet-100 text-violet-700 font-bold text-xs px-3 py-1.5 rounded-2xl border border-violet-200">
+                    <span id="badges-count">0/8</span>
+                </div>
+            </div>
+
+            <div id="badges-grid" class="flex-1 overflow-y-auto no-scrollbar p-4 grid grid-cols-2 gap-3 content-start pb-6">
+                <!-- Lencana dijana di sini -->
+            </div>
+        </section>
+
+        <!-- =====================================================
+             MODAL MAKLUM BALAS SOALAN & NOTA "TAHUKAH ADIK?"
+             ===================================================== -->
+        <div id="feedback-modal" class="hidden absolute inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-end justify-center p-3">
+            <div id="feedback-card" class="w-full bg-white rounded-3xl p-4 shadow-2xl border-4 border-emerald-400 anim-pop">
+                <div class="flex items-start gap-3">
+                    <div id="fb-icon" class="text-4xl shrink-0">🌟</div>
+                    <div class="flex-1">
+                        <h3 id="fb-title" class="text-lg font-bold text-emerald-700">Betul! Hebat!</h3>
+                        <p id="fb-desc" class="text-xs font-semibold text-slate-600 mt-0.5 leading-relaxed">
+                            'Seikat' digunakan untuk benda yang diikat bersama seperti rambutan.
+                        </p>
+                    </div>
+                </div>
+                <button id="fb-next-btn" onclick="Game.closeFeedbackAndContinue()" class="btn-3d w-full mt-3.5 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-bold text-base">
+                    Teruskan ➡️
+                </button>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             MODAL DIALOG AM (PETUNJUK / TETAPAN / PENGESAHAN)
+             (Menggantikan alert() & confirm() sepenuhnya)
+             ===================================================== -->
+        <div id="dialog-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-5">
+            <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl border-4 border-sky-200 text-center anim-pop">
+                <div id="dlg-icon" class="text-5xl mb-2">💡</div>
+                <h3 id="dlg-title" class="text-xl font-bold text-sky-900">Petunjuk Kiko!</h3>
+                <p id="dlg-body" class="text-sm font-semibold text-slate-600 mt-1.5 leading-relaxed"></p>
+                <div id="dlg-actions" class="mt-4 flex gap-2 justify-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SKRIP UTAMA PERMAINAN KEMBARA BM TAHUN 3
+         ========================================================= -->
+    <script>
+    /* =============================================================
+       1. ENJIN BUNYI CERIA (WEB AUDIO API - TIADA FAIL LUAR)
+       ============================================================= */
+    const SoundFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensureCtx() {
+            if (muted) return null;
+            try {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    ctx = new AudioCtx();
+                }
+                if (ctx.state === 'suspended') ctx.resume();
+                return ctx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', vol = 0.14, delay = 0) {
+            const c = ensureCtx();
+            if (!c) return;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+            gain.gain.setValueAtTime(0.001, c.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(c.currentTime + delay);
+            osc.stop(c.currentTime + delay + duration + 0.02);
+        }
+
+        return {
+            toggleMute() {
+                muted = !muted;
+                const btn = document.getElementById('btn-mute-home');
+                if (btn) btn.textContent = muted ? '🔇' : '🔊';
+                if (!muted) this.click();
+            },
+            click() { playTone(520, 0.08, 'triangle', 0.12); },
+            pop() {
+                playTone(380, 0.06, 'sine', 0.18, 0);
+                playTone(760, 0.09, 'triangle', 0.14, 0.04);
+            },
+            correct() {
+                playTone(523.25, 0.12, 'triangle', 0.15, 0);
+                playTone(659.25, 0.12, 'triangle', 0.15, 0.09);
+                playTone(783.99, 0.22, 'triangle', 0.18, 0.18);
+            },
+            wrong() {
+                playTone(310, 0.15, 'sawtooth', 0.08, 0);
+                playTone(230, 0.24, 'sawtooth', 0.08, 0.12);
+            },
+            powerup() {
+                [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'sine', 0.13, i * 0.06));
+            },
+            coin() {
+                playTone(987, 0.09, 'sine', 0.14, 0);
+                playTone(1318, 0.22, 'sine', 0.15, 0.08);
+            },
+            win() {
+                const notes = [523, 659, 784, 659, 1046];
+                const times = [0, 0.11, 0.22, 0.34, 0.45];
+                notes.forEach((f, i) => playTone(f, i === 4 ? 0.4 : 0.12, 'triangle', 0.17, times[i]));
+            }
+        };
+    })();
+
+    /* =============================================================
+       2. PUSTAKA GAMBAR RAJAH SVG COMEL (KIKO & ILUSTRASI SOALAN)
+       ============================================================= */
+    const SVG_ART = {
+        // Maskot Comel: Kiko si Kancil Pintar
+        kiko(mood = 'happy') {
+            const mouth = mood === 'sad'
+                ? '<path d="M90 116 Q100 108 110 116" stroke="#7c2d12" stroke-width="4" fill="none" stroke-linecap="round"/>'
+                : '<path d="M88 110 Q100 124 112 110" stroke="#7c2d12" stroke-width="4" fill="none" stroke-linecap="round"/>';
+            return `
+            <svg viewBox="0 0 200 200" class="w-full h-full">
+                <!-- Telinga Kiri & Kanan -->
+                <ellipse cx="52" cy="52" rx="22" ry="36" transform="rotate(-24 52 52)" fill="#d97706" stroke="#92400e" stroke-width="4"/>
+                <ellipse cx="54" cy="54" rx="12" ry="22" transform="rotate(-24 54 54)" fill="#fed7aa"/>
+                <ellipse cx="148" cy="52" rx="22" ry="36" transform="rotate(24 148 52)" fill="#d97706" stroke="#92400e" stroke-width="4"/>
+                <ellipse cx="146" cy="54" rx="12" ry="22" transform="rotate(24 146 54)" fill="#fed7aa"/>
+                <!-- Badan Comel -->
+                <path d="M58 140 Q58 188 100 188 Q142 188 142 140 Z" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
+                <ellipse cx="100" cy="166" rx="24" ry="20" fill="#fef3c7"/>
+                <!-- Skaf Pengembara Merah -->
+                <path d="M62 135 Q100 156 138 135 L132 150 Q100 166 68 150 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+                <circle cx="100" cy="150" r="8" fill="#fbbf24" stroke="#9f1239" stroke-width="2.5"/>
+                <!-- Kepala -->
+                <ellipse cx="100" cy="96" rx="58" ry="50" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
+                <!-- Topi Songkok / Kopiah Mini Comel -->
+                <path d="M74 49 L126 49 L122 28 Q100 22 78 28 Z" fill="#1e3a8a" stroke="#172554" stroke-width="3.5"/>
+                <circle cx="100" cy="39" r="5" fill="#facc15"/>
+                <!-- Pipi & Muka Bawah -->
+                <ellipse cx="100" cy="112" rx="34" ry="24" fill="#fef3c7"/>
+                <ellipse cx="64" cy="106" rx="10" ry="6" fill="#fda4af" opacity="0.8"/>
+                <ellipse cx="136" cy="106" rx="10" ry="6" fill="#fda4af" opacity="0.8"/>
+                <!-- Mata Bersinar -->
+                <circle cx="76" cy="88" r="11" fill="#1e293b"/>
+                <circle cx="72" cy="84" r="4" fill="#ffffff"/>
+                <circle cx="80" cy="91" r="2" fill="#ffffff"/>
+                <circle cx="124" cy="88" r="11" fill="#1e293b"/>
+                <circle cx="120" cy="84" r="4" fill="#ffffff"/>
+                <circle cx="128" cy="91" r="2" fill="#ffffff"/>
+                <!-- Hidung & Mulut -->
+                <ellipse cx="100" cy="100" rx="9" ry="6" fill="#7c2d12"/>
+                ${mouth}
+            </svg>`;
+        },
+
+        // 1. Sekolah Kebangsaan dengan Bendera
+        sekolah() {
+            return `<svg viewBox="0 0 260 150" class="w-full h-full">
+                <rect width="260" height="150" rx="18" fill="#bae6fd"/>
+                <circle cx="220" cy="30" r="18" fill="#fde047"/>
+                <rect y="118" width="260" height="32" fill="#4ade80"/>
+                <!-- Bangunan Sekolah -->
+                <rect x="48" y="54" width="164" height="68" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+                <polygon points="36,58 130,20 224,58" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                <!-- Pintu & Tingkap -->
+                <rect x="112" y="84" width="36" height="38" rx="4" fill="#92400e"/>
+                <rect x="64" y="72" width="28" height="24" rx="4" fill="#7dd3fc" stroke="#0284c7" stroke-width="2.5"/>
+                <rect x="168" y="72" width="28" height="24" rx="4" fill="#7dd3fc" stroke="#0284c7" stroke-width="2.5"/>
+                <!-- Papan Tanda -->
+                <rect x="78" y="45" width="104" height="20" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+                <text x="130" y="59" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">SEKOLAH</text>
+                <!-- Tiang Bendera -->
+                <line x1="28" y1="36" x2="28" y2="122" stroke="#475569" stroke-width="4"/>
+                <rect x="30" y="38" width="32" height="20" fill="#dc2626"/>
+                <rect x="30" y="42" width="32" height="4" fill="#fff"/>
+                <rect x="30" y="50" width="32" height="4" fill="#fff"/>
+                <rect x="30" y="38" width="15" height="11" fill="#1d4ed8"/>
+                <circle cx="37" cy="43" r="3" fill="#facc15"/>
+            </svg>`;
+        },
+
+        // 2. Kucing Comel (Si Comel)
+        kucing() {
+            return `<svg viewBox="0 0 260 150" class="w-full h-full">
+                <rect width="260" height="150" rx="18" fill="#fce7f3"/>
+                <ellipse cx="130" cy="128" rx="70" ry="12" fill="#f9a8d4" opacity="0.5"/>
+                <!-- Ekor -->
+                <path d="M168 112 Q206 104 198 72" stroke="#fb923c" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <!-- Badan -->
+                <ellipse cx="130" cy="108" rx="42" ry="26" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+                <!-- Kepala -->
+                <polygon points="88,48 98,22 114,42" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+                <polygon points="172,48 162,22 146,42" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+                <ellipse cx="130" cy="64" rx="40" ry="32" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+                <!-- Mata & Misai -->
+                <circle cx="114" cy="60" r="6" fill="#1e293b"/><circle cx="112" cy="58" r="2" fill="#fff"/>
+                <circle cx="146" cy="60" r="6" fill="#1e293b"/><circle cx="144" cy="58" r="2" fill="#fff"/>
+                <polygon points="126,68 134,68 130,73" fill="#f43f5e"/>
+                <path d="M122 76 Q130 82 138 76" stroke="#9a3412" stroke-width="2.5" fill="none"/>
+                <!-- Kolar & Tag Nama -->
+                <path d="M100 92 Q130 104 160 92" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <circle cx="130" cy="101" r="8" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                <text x="130" y="104" text-anchor="middle" font-size="8" font-weight="bold" fill="#854d0e">C</text>
+            </svg>`;
+        },
+
+        // 3. Cikgu / Beliau
+        cikgu() {
+            return `<svg viewBox="0 0 260 150" class="w-full h-full">
+                <rect width="260" height="150" rx="18" fill="#dcfce7"/>
+                <!-- Papan Hitam -->
+                <rect x="24" y="18" width="130" height="82" rx="8" fill="#14532d" stroke="#a16207" stroke-width="5"/>
+                <text x="89" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">A B C</text>
+                <text x="89" y="78" text-anchor="middle" font-size="12" fill="#fde047">BM Tahun 3</text>
+                <!-- Cikgu -->
+                <circle cx="192" cy="56" r="24" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+                <path d="M168 50 Q192 24 216 50" fill="#1e293b"/>
+                <!-- Cermin Mata -->
+                <circle cx="183" cy="56" r="6" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="201" cy="56" r="6" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+                <line x1="189" y1="56" x2="195" y2="56" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="183" cy="56" r="2" fill="#1e293b"/>
+                <circle cx="201" cy="56" r="2" fill="#1e293b"/>
+                <path d="M185 68 Q192 74 199 68" stroke="#9a3412" stroke-width="2.5" fill="none"/>
+                <!-- Baju Kemeja & Tali Leher -->
+                <path d="M160 140 L166 84 L218 84 L224 140 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>
+                <polygon points="192,84 186,118 192,126 198,118" fill="#ef4444"/>
+            </svg>`;
+        },
+
+        // 4. Dua Kawan Baik (Kami)
+        kawan() {
+            return `<svg viewBox="0 0 260 150" class="w-full h-full">
+                <rect width="260" height="150" rx="18" fill="#e0e7ff"/>
+                <rect y="120" width="260" height="30" fill="#86efac"/>
+                <!-- Murid 1 -->
+                <circle cx="92" cy="56" r="24" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+                <path d="M68 52 Q92 22 116 52 Z" fill="#1e293b"/>
+                <circle cx="84" cy="56" r="3.5" fill="#1e293b"/><circle cx="100" cy="56" r="3.5" fill="#1e293b"/>
+                <path d="M84 66 Q92 73 100 66" stroke="#9a3412" stroke-width="2.5" fill="none"/>
+                <rect x="68" y="82" width="48" height="44" rx="12" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+                <!-- Murid 2 -->
+                <circle cx="168" cy="56" r="24" fill="#fde68a" stroke="#9a3412" stroke-width="3"/>
+                <path d="M144 52 Q168 24 192 52 Z" fill="#451a03"/>
+                <circle cx="160" cy="56" r="3.5" fill="#1e293b"/><circle cx="176" cy="56" r="3.5" fill="#1e293b"/>
+                <path d="M160 66 Q168 73 176 66" stroke="#9a3412" stroke-width="2.5" fill="none"/>
+                <rect x="144" y="82" width="48" height="44" rx="12" fill="#ec4899" stroke="#be185d" stroke-width="3"/>
+                <!-- Buku Bersama -->
+                <rect x="114" y="96" width="32" height="24" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+                <line x1="130" y1="96" x2="130" y2="120" stroke="#ca8a04" stroke-width="2"/>
+            </svg>`;
+        },
+
+        // 5. Sultan / Baginda
+        sultan() {
+            return `<svg viewBox="0 0 260 150" class="w-full h-full">
+                <rect width="260" height="150" rx="18" fill="#fef9c3"/>
+                <!-- Tirai Diraja -->
+                <path d="M0 0 L60 0 Q40 60 0 110 Z" fill="#f59e0b" opacity="0.4"/>
+                <path d="M260 0 L200 0 Q220 60 260 110 Z" fill="#f59e0b" opacity="0.4"/>
+                <!-- Tengkolok Diraja -->
+                <polygon points="94,48 130,14 166,48 158,58 102,58" fill="#eab308" stroke="#a16207" stroke-width="3"/>
+                <circle cx="130" cy="38" r="6" fill="#ef4444"/>
+                <!-- Wajah Sultan -->
+                <circle cx="130" cy="74" r="26" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+                <circle cx="120" cy="72" r="3.5" fill="#1e293b"/><circle cx="140" cy="72" r="3.5" fill="#1e293b"/>
+                <path d="M118 84 Q130 78 142 84" stroke="#451a03" stroke-width="3.5" fill="none"/>
+                <path d="M124 89 Q130 93 136 89" stroke="#9a3412" stroke-width="2" fill="none"/>
+                <!-- Persalinan Kuning Diraja -->
+                <path d="M88 145 L98 100 L162 100 L172 145 Z" fill="#facc15" stroke="#a16207" stroke-width="3"/>
+                <rect x="122" y="100" width="16" height="45" fill="#f59e0b"/>
+            </svg>`;
+        },
+
+        // 6. Seikat Rambutan
+        rambutan() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fef2f2"/>
+                <!-- Tali Ikatan & Tangkai -->
+                <path d="M130 22 L95 75 M130 22 L130 78 M130 22 L165 75" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+                <rect x="112" y="34" width="36" height="10" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+                <!-- Buah Rambutan Berbulu -->
+                ${[[90,92],[130,98],[170,92],[110,74],[150,74]].map(([x,y]) => `
+                    <g>
+                        <circle cx="${x}" cy="${y}" r="20" fill="#ef4444" stroke="#b91c1c" stroke-width="3" stroke-dasharray="5 3"/>
+                        <circle cx="${x}" cy="${y}" r="15" fill="#dc2626"/>
+                        <circle cx="${x-5}" cy="${y-5}" r="4" fill="#fca5a5" opacity="0.6"/>
+                    </g>
+                `).join('')}
+            </svg>`;
+        },
+
+        // 7. Sekuntum Bunga Raya
+        bunga() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#ecfdf5"/>
+                <path d="M130 85 Q134 115 126 135" stroke="#16a34a" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <ellipse cx="152" cy="112" rx="18" ry="9" transform="rotate(-20 152 112)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+                <!-- 5 Kelopak Bunga Raya -->
+                <circle cx="130" cy="36" r="22" fill="#f43f5e"/>
+                <circle cx="160" cy="58" r="22" fill="#f43f5e"/>
+                <circle cx="148" cy="90" r="22" fill="#f43f5e"/>
+                <circle cx="112" cy="90" r="22" fill="#f43f5e"/>
+                <circle cx="100" cy="58" r="22" fill="#f43f5e"/>
+                <circle cx="130" cy="66" r="14" fill="#9f1239"/>
+                <line x1="130" y1="66" x2="144" y2="38" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="144" cy="38" r="6" fill="#facc15"/>
+            </svg>`;
+        },
+
+        // 8. Sesikat Pisang
+        pisang() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fefce8"/>
+                <!-- Pangkal Pisang -->
+                <rect x="88" y="22" width="84" height="16" rx="6" fill="#65a30d" stroke="#3f6212" stroke-width="3"/>
+                <!-- 5 Biji Pisang Tersusun -->
+                ${[84, 104, 124, 144, 164].map(x => `
+                    <path d="M${x} 36 Q${x-14} 84 ${x+8} 118 Q${x+22} 90 ${x+14} 36 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                `).join('')}
+            </svg>`;
+        },
+
+        // 9. Sekaki Payung
+        payung() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#e0f2fe"/>
+                <!-- Titisan Hujan -->
+                ${[[40,30],[65,55],[205,28],[225,65],[195,95],[48,95]].map(([x,y]) => `
+                    <path d="M${x} ${y} Q${x-5} ${y+10} ${x} ${y+14} Q${x+5} ${y+10} ${x} ${y} Z" fill="#38bdf8"/>
+                `).join('')}
+                <!-- Pemegang Payung -->
+                <path d="M130 48 L130 112 Q130 126 116 126 Q106 126 106 116" stroke="#7c2d12" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <!-- Kanopi Payung Berwarna -->
+                <path d="M64 78 A66 56 0 0 1 196 78 Q174 66 152 78 Q130 66 108 78 Q86 66 64 78 Z" fill="#ec4899" stroke="#be185d" stroke-width="3"/>
+                <path d="M108 78 A66 56 0 0 1 152 78 Q130 66 108 78 Z" fill="#facc15"/>
+                <circle cx="130" cy="20" r="5" fill="#be185d"/>
+            </svg>`;
+        },
+
+        // 10. Sepucuk Surat
+        surat() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#ede9fe"/>
+                <rect x="52" y="28" width="156" height="88" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="4"/>
+                <polyline points="54,32 130,84 206,32" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linejoin="round"/>
+                <!-- Pelekat Hati Merah -->
+                <circle cx="130" cy="78" r="14" fill="#f43f5e"/>
+                <text x="130" y="83" text-anchor="middle" font-size="14" fill="#fff">❤</text>
+                <!-- Setem Comel -->
+                <rect x="174" y="40" width="22" height="24" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            </svg>`;
+        },
+
+        // 11. Menyiram Pokok Bunga
+        menyiram() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#dcfce7"/>
+                <rect y="112" width="260" height="28" fill="#4ade80"/>
+                <!-- Pasu & Bunga Matahari -->
+                <polygon points="154,116 196,116 188,136 162,136" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                <line x1="175" y1="68" x2="175" y2="116" stroke="#15803d" stroke-width="5"/>
+                <circle cx="175" cy="60" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-dasharray="6 3"/>
+                <circle cx="175" cy="60" r="9" fill="#78350f"/>
+                <!-- Tin Penyiram Biru -->
+                <rect x="64" y="54" width="44" height="36" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                <path d="M108 72 L134 54 L138 62 L108 82 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="2"/>
+                <path d="M64 62 Q46 62 46 76 Q46 86 64 84" fill="none" stroke="#0284c7" stroke-width="5"/>
+                <!-- Percikan Air -->
+                <circle cx="146" cy="66" r="3" fill="#0284c7"/>
+                <circle cx="154" cy="76" r="3" fill="#0284c7"/>
+                <circle cx="144" cy="82" r="3" fill="#0284c7"/>
+                <circle cx="158" cy="90" r="3" fill="#0284c7"/>
+            </svg>`;
+        },
+
+        // 12. Memasak Nasi Lemak
+        memasak() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#ffedd5"/>
+                <!-- Wap Panas -->
+                <path d="M108 42 Q102 28 112 18" stroke="#94a3b8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M130 38 Q124 24 134 14" stroke="#94a3b8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M152 42 Q146 28 156 18" stroke="#94a3b8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <!-- Periuk Comel -->
+                <rect x="82" y="56" width="96" height="58" rx="14" fill="#ef4444" stroke="#991b1b" stroke-width="3.5"/>
+                <rect x="76" y="48" width="108" height="12" rx="6" fill="#f87171" stroke="#991b1b" stroke-width="3"/>
+                <circle cx="130" cy="44" r="6" fill="#fde047" stroke="#991b1b" stroke-width="2.5"/>
+                <!-- Api Dapur -->
+                <path d="M104 128 Q112 110 120 128 Q130 106 140 128 Q148 110 156 128 Z" fill="#f97316"/>
+                <!-- Senduk -->
+                <line x1="184" y1="36" x2="212" y2="86" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="182" cy="34" rx="10" ry="7" fill="#d97706"/>
+            </svg>`;
+        },
+
+        // 13. Membaca Buku Cerita
+        membaca() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fef3c7"/>
+                <!-- Buku Terbuka -->
+                <path d="M52 44 Q92 34 130 50 L130 116 Q92 102 52 112 Z" fill="#ffffff" stroke="#2563eb" stroke-width="3.5"/>
+                <path d="M208 44 Q168 34 130 50 L130 116 Q168 102 208 112 Z" fill="#ffffff" stroke="#2563eb" stroke-width="3.5"/>
+                <line x1="68" y1="64" x2="114" y2="66" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="68" y1="78" x2="114" y2="80" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="68" y1="92" x2="104" y2="94" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <!-- Bintang Cerita -->
+                <circle cx="168" cy="76" r="18" fill="#fde047"/>
+                <text x="168" y="83" text-anchor="middle" font-size="20">🌟</text>
+            </svg>`;
+        },
+
+        // 14. Mencuci Kereta Merah
+        mencuci() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#e0f2fe"/>
+                <rect y="114" width="260" height="26" fill="#cbd5e1"/>
+                <!-- Kereta Merah Comel -->
+                <path d="M60 80 L82 52 L176 52 L198 80 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                <rect x="46" y="78" width="168" height="34" rx="12" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                <rect x="88" y="58" width="38" height="20" rx="4" fill="#bae6fd"/>
+                <rect x="134" y="58" width="38" height="20" rx="4" fill="#bae6fd"/>
+                <circle cx="84" cy="112" r="14" fill="#334155"/><circle cx="84" cy="112" r="6" fill="#e2e8f0"/>
+                <circle cx="176" cy="112" r="14" fill="#334155"/><circle cx="176" cy="112" r="6" fill="#e2e8f0"/>
+                <!-- Buih Sabun -->
+                ${[[70,48,11],[96,40,8],[184,46,12],[204,64,9],[52,66,8]].map(([x,y,r]) => `
+                    <circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="0.9" stroke="#38bdf8" stroke-width="2"/>
+                `).join('')}
+            </svg>`;
+        },
+
+        // 15. Menendang Bola Sepak
+        bola() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#bae6fd"/>
+                <rect y="96" width="260" height="44" fill="#22c55e"/>
+                <!-- Garis Laju -->
+                <line x1="40" y1="64" x2="90" y2="64" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <line x1="55" y1="78" x2="92" y2="78" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <!-- Bola Sepak -->
+                <circle cx="145" cy="72" r="30" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+                <polygon points="145,56 157,65 152,79 138,79 133,65" fill="#1e293b"/>
+                <line x1="145" y1="56" x2="145" y2="42" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="157" y1="65" x2="173" y2="60" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="133" y1="65" x2="117" y2="60" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="152" y1="79" x2="164" y2="94" stroke="#1e293b" stroke-width="2.5"/>
+                <line x1="138" y1="79" x2="126" y2="94" stroke="#1e293b" stroke-width="2.5"/>
+            </svg>`;
+        },
+
+        // 16. Simpulan Bahasa: Ulat Buku
+        ulatBuku() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#ecfdf5"/>
+                <!-- Timbunan Buku -->
+                <rect x="46" y="96" width="168" height="22" rx="5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+                <rect x="64" y="76" width="132" height="20" rx="5" fill="#f43f5e" stroke="#be123c" stroke-width="3"/>
+                <!-- Ulat Comel Bercermin Mata -->
+                <circle cx="164" cy="64" r="14" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+                <circle cx="142" cy="66" r="15" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+                <circle cx="116" cy="54" r="18" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+                <!-- Cermin Mata Pintar -->
+                <circle cx="109" cy="52" r="5" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="122" cy="52" r="5" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="109" cy="52" r="2" fill="#1e293b"/>
+                <circle cx="122" cy="52" r="2" fill="#1e293b"/>
+                <path d="M111 62 Q116 67 121 62" stroke="#15803d" stroke-width="2.5" fill="none"/>
+                <!-- Buku Mini Di Pegang -->
+                <rect x="76" y="48" width="24" height="28" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+            </svg>`;
+        },
+
+        // 17. Simpulan Bahasa: Buah Tangan
+        buahTangan() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fdf2f8"/>
+                <!-- Kotak Hadiah & Bakul -->
+                <rect x="84" y="54" width="92" height="68" rx="10" fill="#fb7185" stroke="#be123c" stroke-width="3.5"/>
+                <rect x="122" y="54" width="16" height="68" fill="#fde047"/>
+                <rect x="84" y="80" width="92" height="14" fill="#fde047"/>
+                <!-- Riben Atas -->
+                <ellipse cx="114" cy="44" rx="18" ry="12" transform="rotate(-18 114 44)" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                <ellipse cx="146" cy="44" rx="18" ry="12" transform="rotate(18 146 44)" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                <circle cx="130" cy="48" r="8" fill="#f59e0b" stroke="#ca8a04" stroke-width="2.5"/>
+                <text x="54" y="44" font-size="22">✨</text>
+                <text x="192" y="44" font-size="22">🎁</text>
+            </svg>`;
+        },
+
+        // 18. Simpulan Bahasa: Ringan Tulang
+        ringanTulang() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#f0fdf4"/>
+                <rect y="114" width="260" height="26" fill="#bbf7d0"/>
+                <!-- Penyapu Rajin -->
+                <line x1="156" y1="24" x2="112" y2="96" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+                <polygon points="94,92 126,104 102,126 74,114" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+                <!-- Bintang Bersih -->
+                <text x="166" y="82" font-size="26">✨</text>
+                <text x="58" y="64" font-size="24">💪</text>
+                <text x="184" y="110" font-size="22">🧹</text>
+            </svg>`;
+        },
+
+        // 19. Simpulan Bahasa: Kaki Ayam
+        kakiAyam() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fefce8"/>
+                <rect y="102" width="260" height="38" fill="#86efac"/>
+                <!-- Tapak Kaki Tanpa Kasut + Kasut Ditinggalkan -->
+                <ellipse cx="96" cy="78" rx="18" ry="28" fill="#fed7aa" stroke="#c2410c" stroke-width="3"/>
+                <circle cx="84" cy="46" r="5" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+                <circle cx="94" cy="43" r="5" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+                <circle cx="104" cy="46" r="5" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+                <circle cx="112" cy="52" r="4" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+                <!-- Kasut Dipangkah -->
+                <rect x="150" y="72" width="56" height="26" rx="10" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+                <line x1="146" y1="64" x2="210" y2="104" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                <line x1="210" y1="64" x2="146" y2="104" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+            </svg>`;
+        },
+
+        // 20. Simpulan Bahasa: Besar Hati
+        besarHati() {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="#fff1f2"/>
+                <!-- Hati Besar Bersinar & Senyum -->
+                <path d="M130 118 C80 86 68 48 94 34 C112 24 126 38 130 48 C134 38 148 24 166 34 C192 48 180 86 130 118 Z" fill="#fb7185" stroke="#be123c" stroke-width="4"/>
+                <circle cx="114" cy="64" r="5" fill="#1e293b"/>
+                <circle cx="146" cy="64" r="5" fill="#1e293b"/>
+                <path d="M116 78 Q130 92 144 78" stroke="#881337" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <text x="52" y="52" font-size="22">🌟</text>
+                <text x="192" y="52" font-size="22">🌟</text>
+            </svg>`;
+        }
+    };
+
+    /* =============================================================
+       3. DATA KURIKULUM BAHASA MELAYU TAHUN 3 (6 TAHAP & MINIGAMES)
+       ============================================================= */
+    const LEVELS = [
+        {
+            id: 1,
+            title: 'Pulau Kata Nama',
+            topic: 'Kata Nama & Ganti Nama',
+            minigame: 'quiz',
+            minigameLabel: '🖼️ Kuiz Bergambar',
+            color: 'from-sky-400 to-blue-500',
+            border: 'border-blue-700',
+            icon: '🏝️',
+            timeLimit: 35,
+            questions: [
+                {
+                    art: 'sekolah',
+                    prompt: 'Yang manakah merupakan <b>Kata Nama Khas</b> bagi tempat dalam gambar ini?',
+                    options: ['Sekolah Kebangsaan Taman Melati', 'sekolah', 'bangunan', 'murid'],
+                    answer: 0,
+                    hint: 'Kata Nama Khas sentiasa bermula dengan huruf besar!',
+                    note: '"Sekolah Kebangsaan Taman Melati" ialah Kata Nama Khas kerana merujuk nama khusus sebuah sekolah.'
+                },
+                {
+                    art: 'kucing',
+                    prompt: 'Kucing peliharaan Aina bernama Si Comel. Perkataan <b>"kucing"</b> ialah ___.',
+                    options: ['Kata Nama Khas', 'Kata Nama Am', 'Kata Kerja', 'Kata Adjektif'],
+                    answer: 1,
+                    hint: 'Ia ditulis dengan huruf kecil dan merujuk haiwan secara umum.',
+                    note: '"kucing" ialah Kata Nama Am, manakala "Si Comel" ialah Kata Nama Khas.'
+                },
+                {
+                    art: 'cikgu',
+                    prompt: 'Cikgu Ahmad sangat rajin. <b>___</b> mengajar Bahasa Melayu Tahun 3.',
+                    options: ['Mereka', 'Patik', 'Beliau', 'Kamu'],
+                    answer: 2,
+                    hint: 'Gunakan Kata Ganti Nama Diri Ketiga yang hormat untuk guru!',
+                    note: '"Beliau" digunakan untuk merujuk orang yang dihormati seperti guru, ibu bapa dan pemimpin.'
+                },
+                {
+                    art: 'kawan',
+                    prompt: 'Saya dan Ali berkawan baik. <b>___</b> selalu mengulang kaji bersama-sama.',
+                    options: ['Kami', 'Saya', 'Baginda', 'Awak'],
+                    answer: 0,
+                    hint: 'Merujuk diri sendiri bersama rakan (tidak termasuk pendengar).',
+                    note: '"Kami" digunakan apabila penutur bercakap bagi pihak dirinya dan rakannya.'
+                },
+                {
+                    art: 'sultan',
+                    prompt: 'Sultan sedang menyampaikan titah. <b>___</b> amat disayangi oleh rakyat.',
+                    options: ['Dia', 'Beliau', 'Baginda', 'Beta'],
+                    answer: 2,
+                    hint: 'Kata Ganti Nama Diri Ketiga khas untuk raja atau sultan.',
+                    note: '"Baginda" ialah Kata Ganti Nama Diri Ketiga yang khusus untuk raja atau sultan.'
+                }
+            ]
+        },
+        {
+            id: 2,
+            title: 'Lembah Penjodoh Bilangan',
+            topic: 'Penjodoh Bilangan',
+            minigame: 'balloon',
+            minigameLabel: '🎈 Pecah Belon!',
+            color: 'from-pink-400 to-rose-500',
+            border: 'border-rose-700',
+            icon: '🎈',
+            timeLimit: 35,
+            questions: [
+                {
+                    art: 'rambutan',
+                    prompt: 'Ayah membeli <b>___</b> rambutan yang manis di pasar.',
+                    options: ['seikat', 'sebiji', 'sehelai', 'sebatang'],
+                    answer: 0,
+                    hint: 'Lihat tali pada tangkai rambutan itu! Ia diikat bersama.',
+                    note: '"Seikat" digunakan untuk benda yang diikat seperti rambutan, sayur dan kayu api.'
+                },
+                {
+                    art: 'bunga',
+                    prompt: 'Kakak memetik <b>___</b> bunga raya di halaman rumah.',
+                    options: ['sebuah', 'sekuntum', 'seekor', 'sekeping'],
+                    answer: 1,
+                    hint: 'Penjodoh bilangan istimewa untuk sekeping bunga yang mekar!',
+                    note: '"Sekuntum" ialah penjodoh bilangan yang tepat untuk bunga.'
+                },
+                {
+                    art: 'pisang',
+                    prompt: 'Ibu meletakkan <b>___</b> pisang emas di atas meja.',
+                    options: ['sebatang', 'sepucuk', 'sesikat', 'sekaki'],
+                    answer: 2,
+                    hint: 'Pisang yang tersusun rapi pada pangkalnya dipanggil se...',
+                    note: '"Sesikat" (atau sesisir) digunakan untuk pisang yang melekat pada pangkalnya.'
+                },
+                {
+                    art: 'payung',
+                    prompt: 'Nadia membawa <b>___</b> payung kerana hari hujan lebat.',
+                    options: ['sebiji', 'sehelai', 'sejambak', 'sekaki'],
+                    answer: 3,
+                    hint: 'Sama seperti cendawan, payung menggunakan penjodoh bilangan se...',
+                    note: '"Sekaki" digunakan untuk benda bertangkai seperti payung dan cendawan.'
+                },
+                {
+                    art: 'surat',
+                    prompt: 'Posmen menghantar <b>___</b> surat kepada datuk di kampung.',
+                    options: ['sepucuk', 'sebuah', 'sepotong', 'sebutir'],
+                    answer: 0,
+                    hint: 'Penjodoh bilangan untuk surat ialah se...',
+                    note: '"Sepucuk" digunakan untuk surat dan senjata api.'
+                }
+            ]
+        },
+        {
+            id: 3,
+            title: 'Hutan Kata Kerja',
+            topic: 'Kata Kerja & Membina Ayat',
+            minigame: 'scramble',
+            minigameLabel: '🧩 Susun Ayat!',
+            color: 'from-emerald-400 to-green-600',
+            border: 'border-green-800',
+            icon: '🌳',
+            timeLimit: 40,
+            questions: [
+                {
+                    art: 'menyiram',
+                    prompt: 'Susun kad perkataan supaya menjadi ayat yang betul!',
+                    words: ['Adik', 'menyiram', 'pokok', 'bunga'],
+                    hint: 'Mulakan dengan "Adik", diikuti kata kerja "menyiram".',
+                    note: 'Ayat lengkap: "Adik menyiram pokok bunga." ("menyiram" ialah Kata Kerja berimbuhan meN-).'
+                },
+                {
+                    art: 'memasak',
+                    prompt: 'Lihat gambar dapur ini dan susun ayat yang betul!',
+                    words: ['Ibu', 'memasak', 'nasi', 'lemak'],
+                    hint: 'Siapa yang memasak? Mulakan dengan "Ibu".',
+                    note: 'Ayat lengkap: "Ibu memasak nasi lemak." ("memasak" ialah Kata Kerja Aktif Transitif).'
+                },
+                {
+                    art: 'membaca',
+                    prompt: 'Susun perkataan berikut menjadi ayat yang tepat!',
+                    words: ['Siti', 'membaca', 'buku', 'cerita'],
+                    hint: 'Mulakan dengan nama "Siti", kemudian kata kerja "membaca".',
+                    note: 'Ayat lengkap: "Siti membaca buku cerita." Rajin membaca amalan mulia!'
+                },
+                {
+                    art: 'mencuci',
+                    prompt: 'Apa yang sedang dilakukan? Susun ayat ini!',
+                    words: ['Ayah', 'mencuci', 'kereta', 'merah'],
+                    hint: 'Mulakan dengan "Ayah mencuci...".',
+                    note: 'Ayat lengkap: "Ayah mencuci kereta merah." Kata kerja: mencuci.'
+                },
+                {
+                    art: 'bola',
+                    prompt: 'Susun ayat aktiviti sukan yang betul ini!',
+                    words: ['Faris', 'menendang', 'bola', 'sepak'],
+                    hint: 'Mulakan dengan "Faris menendang...".',
+                    note: 'Ayat lengkap: "Faris menendang bola sepak." Kata kerja: menendang.'
+                }
+            ]
+        },
+        {
+            id: 4,
+            title: 'Taman Adjektif & Sendi',
+            topic: 'Kata Adjektif & Kata Sendi',
+            minigame: 'memory',
+            minigameLabel: '🃏 Padanan Kad!',
+            color: 'from-amber-400 to-orange-500',
+            border: 'border-orange-700',
+            icon: '🌻',
+            timeLimit: 55,
+            rounds: [
+                {
+                    title: 'Pusingan 1: Padankan Gambar dengan Kata Adjektif!',
+                    pairs: [
+                        { id: 'sejuk', icon: '🍦', label: 'Aiskrim', word: 'Sejuk' },
+                        { id: 'tinggi', icon: '🦒', label: 'Zirafah', word: 'Tinggi' },
+                        { id: 'panas', icon: '🍜', label: 'Sup', word: 'Panas' },
+                        { id: 'bulat', icon: '⚽', label: 'Bola', word: 'Bulat' }
+                    ]
+                },
+                {
+                    title: 'Pusingan 2: Kata Adjektif & Kata Sendi Nama!',
+                    pairs: [
+                        { id: 'manis', icon: '🎂', label: 'Kek', word: 'Manis' },
+                        { id: 'ke', icon: '➡️🏫', label: 'Arah', word: 'ke sekolah' },
+                        { id: 'di', icon: '🐱📦', label: 'Tempat', word: 'di atas' },
+                        { id: 'pantas', icon: '🚀', label: 'Roket', word: 'Pantas' }
+                    ]
+                }
+            ]
+        },
+        {
+            id: 5,
+            title: 'Istana Simpulan Bahasa',
+            topic: 'Simpulan Bahasa Tahun 3',
+            minigame: 'quiz',
+            minigameLabel: '🏰 Teka Rajah Ajaib',
+            color: 'from-violet-400 to-purple-600',
+            border: 'border-purple-800',
+            icon: '🏰',
+            timeLimit: 35,
+            questions: [
+                {
+                    art: 'ulatBuku',
+                    prompt: 'Aiman sangat suka membaca di mana-mana sahaja. Dia seorang <b>___</b>.',
+                    options: ['Ulat Buku', 'Kaki Bangku', 'Buah Hati', 'Otak Cair'],
+                    answer: 0,
+                    hint: 'Lihat gambar rajah: ada ulat comel sedang membaca buku!',
+                    note: '"Ulat Buku" bermaksud orang yang sangat rajin dan gemar membaca buku.'
+                },
+                {
+                    art: 'buahTangan',
+                    prompt: 'Pak Ngah membawa <b>___</b> semasa melawat keluarga kami.',
+                    options: ['Ringan Tulang', 'Buah Tangan', 'Anak Emas', 'Besar Hati'],
+                    answer: 1,
+                    hint: 'Hadiah atau oleh-oleh yang dibawa di tangan apabila menziarahi orang.',
+                    note: '"Buah Tangan" bermaksud hadiah atau cenderamata yang dibawa ketika berkunjung.'
+                },
+                {
+                    art: 'ringanTulang',
+                    prompt: 'Zara selalu membantu ibu mengemas rumah. Dia sangat <b>___</b>.',
+                    options: ['Berat Mulut', 'Kaki Ayam', 'Ringan Tulang', 'Cepat Tangan'],
+                    answer: 2,
+                    hint: 'Simpulan bahasa bagi orang yang rajin bekerja dan suka menolong.',
+                    note: '"Ringan Tulang" bermaksud rajin berusaha dan suka membantu orang lain.'
+                },
+                {
+                    art: 'kakiAyam',
+                    prompt: 'Jangan bermain bola secara <b>___</b> nanti kaki terluka.',
+                    options: ['Kaki Ayam', 'Ulat Buku', 'Makan Angin', 'Pasang Telinga'],
+                    answer: 0,
+                    hint: 'Lihat gambar: berjalan tanpa memakai kasut!',
+                    note: '"Kaki Ayam" bermaksud berjalan tanpa memakai kasut atau selipar.'
+                },
+                {
+                    art: 'besarHati',
+                    prompt: 'Nenek berasa <b>___</b> menerima kad ucapan daripada cucunya.',
+                    options: ['Sakit Hati', 'Besar Hati', 'Iri Hati', 'Kecil Hati'],
+                    answer: 1,
+                    hint: 'Lihat gambar hati besar yang tersenyum gembira!',
+                    note: '"Besar Hati" bermaksud berasa sangat gembira, bangga atau terharu.'
+                }
+            ]
+        },
+        {
+            id: 6,
+            title: 'Kota Juara BM',
+            topic: 'Kata Hubung & Kata Tanya',
+            minigame: 'catcher',
+            minigameLabel: '⭐ Tangkap Bintang!',
+            color: 'from-teal-400 to-cyan-600',
+            border: 'border-cyan-800',
+            icon: '👑',
+            timeLimit: 45,
+            questions: [
+                {
+                    prompt: 'Ali suka makan buah epal <b>___</b> oren.',
+                    correct: 'dan',
+                    wrongs: ['tetapi', 'kerana'],
+                    hint: 'Kata hubung untuk menggabungkan dua perkara yang sama.',
+                    note: '"dan" digunakan untuk menggabungkan dua kata atau ayat yang setara.'
+                },
+                {
+                    prompt: 'Hana tidak hadir ke sekolah <b>___</b> dia demam.',
+                    correct: 'kerana',
+                    wrongs: ['atau', 'dan'],
+                    hint: 'Menyatakan sebab mengapa Hana tidak hadir.',
+                    note: '"kerana" ialah Kata Hubung untuk menerangkan sebab atau alasan.'
+                },
+                {
+                    prompt: '<b>___</b> nama guru kelas Tahun 3 kamu?',
+                    correct: 'Siapakah',
+                    wrongs: ['Bilakah', 'Di manakah'],
+                    hint: 'Kata Tanya yang digunakan untuk menanyakan orang.',
+                    note: '"Siapakah" digunakan untuk menanyakan manusia atau nama seseorang.'
+                },
+                {
+                    prompt: 'Rumah itu kecil <b>___</b> sangat bersih dan cantik.',
+                    correct: 'tetapi',
+                    wrongs: ['kerana', 'sambil'],
+                    hint: 'Menunjukkan maksud yang berlawanan (kecil vs cantik).',
+                    note: '"tetapi" digunakan untuk menunjukkan maksud yang berlawanan.'
+                },
+                {
+                    prompt: '<b>___</b> kamu tinggal bersama keluarga?',
+                    correct: 'Di manakah',
+                    wrongs: ['Apakah', 'Bilakah'],
+                    hint: 'Kata Tanya yang digunakan untuk menanyakan tempat.',
+                    note: '"Di manakah" digunakan untuk menanyakan lokasi atau tempat.'
+                }
+            ]
+        }
+    ];
+
+    /* =============================================================
+       4. DATA KEDAI POWER-UP & LENCANA PENCAPAIAN
+       ============================================================= */
+    const SHOP_ITEMS = [
+        { key: 'fifty', name: 'Buang Salah (50:50)', icon: '✂️', price: 30, desc: 'Membuang jawapan salah secara automatik!', bg: 'bg-pink-50 border-pink-200' },
+        { key: 'freeze', name: 'Beku Masa (10 Saat)', icon: '❄️', price: 25, desc: 'Membekukan jam permainan selama 10 saat!', bg: 'bg-sky-50 border-sky-200' },
+        { key: 'double', name: 'Ganda Markah (2x)', icon: '⚡', price: 35, desc: 'Menggandakan markah & syiling soalan seterusnya!', bg: 'bg-amber-50 border-amber-200' },
+        { key: 'hint', name: 'Petunjuk Kiko', icon: '💡', price: 20, desc: 'Kiko memberi petunjuk rahsia yang sangat membantu!', bg: 'bg-violet-50 border-violet-200' }
+    ];
+
+    const BADGES = [
+        { id: 'b1', name: 'Bintang Kata Nama', icon: '🏝️', desc: 'Tamatkan Tahap 1', check: s => (s.stars[1] || 0) >= 1 },
+        { id: 'b2', name: 'Raja Belon', icon: '🎈', desc: 'Tamatkan Tahap 2', check: s => (s.stars[2] || 0) >= 1 },
+        { id: 'b3', name: 'Arkitek Ayat', icon: '🧩', desc: 'Tamatkan Tahap 3', check: s => (s.stars[3] || 0) >= 1 },
+        { id: 'b4', name: 'Pakar Memori', icon: '🃏', desc: 'Tamatkan Tahap 4', check: s => (s.stars[4] || 0) >= 1 },
+        { id: 'b5', name: 'Pendekar Peribahasa', icon: '🏰', desc: 'Tamatkan Tahap 5', check: s => (s.stars[5] || 0) >= 1 },
+        { id: 'b6', name: 'Juara Tangkap Bintang', icon: '⭐', desc: 'Tamatkan Tahap 6', check: s => (s.stars[6] || 0) >= 1 },
+        { id: 'b7', name: 'Kombo Berapi', icon: '🔥', desc: 'Capai Kombo x3', check: s => s.bestCombo >= 3 },
+        { id: 'b8', name: 'Tokoh BM Tahun 3', icon: '👑', desc: 'Kumpul 12+ Bintang', check: s => Object.values(s.stars).reduce((a, b) => a + b, 0) >= 12 }
+    ];
+
+    /* =============================================================
+       5. PENGURUSAN KEADAAN & SIMPANAN (LOCALSTORAGE)
+       ============================================================= */
+    const STORAGE_KEY = 'kembara_bm_tahun3_v1';
+
+    const DefaultState = () => ({
+        coins: 120,
+        totalScore: 0,
+        bestCombo: 0,
+        stars: {}, // { levelId: 1..3 }
+        powerups: { fifty: 3, freeze: 3, double: 3, hint: 3 }
+    });
+
+    let State = DefaultState();
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                State = { ...DefaultState(), ...parsed, powerups: { ...DefaultState().powerups, ...(parsed.powerups || {}) } };
+            }
+        } catch (e) {
+            State = DefaultState();
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(State));
+        } catch (e) { /* Abaikan ralat iFrame storage */ }
+    }
+
+    /* =============================================================
+       6. KESAN VISUAL (KONFETI & SKOR TERAPUNG)
+       ============================================================= */
+    const FX = {
+        confetti(count = 28) {
+            const layer = document.getElementById('fx-layer');
+            const colors = ['#f43f5e', '#facc15', '#34d399', '#38bdf8', '#a78bfa', '#fb923c'];
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.style.background = colors[i % colors.length];
+                el.style.left = (15 + Math.random() * 70) + '%';
+                el.style.top = (10 + Math.random() * 25) + '%';
+                const dx = (Math.random() - 0.5) * 180;
+                const dy = 180 + Math.random() * 240;
+                const rot = Math.random() * 720;
+                el.animate([
+                    { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 }
+                ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' });
+                layer.appendChild(el);
+                setTimeout(() => el.remove(), 1600);
+            }
+        },
+        floatText(text, colorClass = 'text-emerald-500') {
+            const layer = document.getElementById('fx-layer');
+            const el = document.createElement('div');
+            el.className = `floating-score text-2xl ${colorClass}`;
+            el.style.left = '50%';
+            el.style.top = '42%';
+            el.style.transform = 'translateX(-50%)';
+            el.textContent = text;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 950);
+        }
+    };
+
+    /* =============================================================
+       7. PENGEMUDI APLIKASI & ANTARA MUKA (NAVIGASI & DIALOG)
+       ============================================================= */
+    const App = {
+        init() {
+            loadState();
+            document.getElementById('home-mascot-slot').innerHTML = SVG_ART.kiko('happy');
+            document.getElementById('map-mascot-mini').innerHTML = SVG_ART.kiko('happy');
+            this.refreshAllUI();
+            this.goTo('home');
+        },
+
+        goTo(screenName) {
+            SoundFX.click();
+            Game.stopAllLoops();
+            ['home', 'map', 'game', 'result', 'shop', 'badges'].forEach(id => {
+                document.getElementById('screen-' + id).classList.add('hidden');
+            });
+            document.getElementById('screen-' + screenName).classList.remove('hidden');
+            this.refreshAllUI();
+            if (screenName === 'map') this.renderMap();
+            if (screenName === 'shop') this.renderShop();
+            if (screenName === 'badges') this.renderBadges();
+        },
+
+        refreshAllUI() {
+            const totalStars = Object.values(State.stars).reduce((a, b) => a + b, 0);
+            const maxStars = LEVELS.length * 3;
+            document.getElementById('home-coins').textContent = State.coins;
+            document.getElementById('home-stars').textContent = `${totalStars}/${maxStars}`;
+            document.getElementById('home-total-score').textContent = State.totalScore;
+            document.getElementById('map-coins').textContent = State.coins;
+            document.getElementById('shop-coins').textContent = State.coins;
+        },
+
+        renderMap() {
+            const container = document.getElementById('map-levels-container');
+            container.innerHTML = '';
+
+            // Cari tahap pertama yang belum dapat 3 bintang sebagai cadangan
+            const nextRec = LEVELS.find(l => (State.stars[l.id] || 0) < 3)?.id || 1;
+
+            LEVELS.forEach((lvl, idx) => {
+                const earned = State.stars[lvl.id] || 0;
+                const starHtml = [1, 2, 3].map(s =>
+                    `<span class="${s <= earned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} inline-block text-lg">⭐</span>`
+                ).join('');
+                const isRec = lvl.id === nextRec;
+                const alignClass = idx % 2 === 0 ? 'mr-3' : 'ml-3';
+
+                const card = document.createElement('button');
+                card.onclick = () => Game.startLevel(lvl.id);
+                card.className = `btn-3d ${alignClass} relative text-left bg-gradient-to-r ${lvl.color} ${lvl.border} rounded-3xl p-4 text-white shadow-md flex items-center gap-3.5`;
+                card.innerHTML = `
+                    ${isRec ? '<span class="absolute -top-2.5 right-4 bg-yellow-300 text-amber-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow border border-amber-400 anim-bounce">✨ MAIN INI!</span>' : ''}
+                    <div class="w-14 h-14 bg-white/25 backdrop-blur rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-inner">
+                        ${lvl.icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="bg-black/20 text-[10px] font-bold px-2 py-0.5 rounded-full">TAHAP ${lvl.id}</span>
+                            <span class="bg-white/25 text-[10px] font-bold px-2 py-0.5 rounded-full truncate">${lvl.minigameLabel}</span>
+                        </div>
+                        <h3 class="text-base font-bold leading-tight mt-1 truncate">${lvl.title}</h3>
+                        <p class="text-[11px] text-white/90 font-medium truncate">${lvl.topic}</p>
+                        <div class="mt-1 flex items-center gap-0.5">${starHtml}</div>
+                    </div>
+                    <div class="w-9 h-9 bg-white text-slate-800 rounded-full flex items-center justify-center font-bold shadow shrink-0">
+                        ▶
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        },
+
+        renderShop() {
+            const container = document.getElementById('shop-items-container');
+            container.innerHTML = '';
+            SHOP_ITEMS.forEach(item => {
+                const owned = State.powerups[item.key] || 0;
+                const canAfford = State.coins >= item.price;
+                const el = document.createElement('div');
+                el.className = `${item.bg} rounded-3xl p-3.5 border-2 shadow-sm flex items-center gap-3`;
+                el.innerHTML = `
+                    <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm shrink-0">${item.icon}</div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-800 text-sm">${item.name}</h4>
+                            <span class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full text-slate-600 border">Milik: ${owned}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 font-semibold mt-0.5">${item.desc}</p>
+                        <button onclick="App.buyItem('${item.key}')" ${canAfford ? '' : 'disabled'} class="btn-3d mt-2 px-4 py-1.5 rounded-xl bg-amber-400 border-amber-600 text-amber-950 font-bold text-xs inline-flex items-center gap-1">
+                            <span>🪙</span> Beli (${item.price})
+                        </button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        },
+
+        buyItem(key) {
+            const item = SHOP_ITEMS.find(i => i.key === key);
+            if (!item || State.coins < item.price) return;
+            State.coins -= item.price;
+            State.powerups[key] = (State.powerups[key] || 0) + 1;
+            saveState();
+            SoundFX.coin();
+            FX.floatText(`+1 ${item.icon}`, 'text-amber-500');
+            this.refreshAllUI();
+            this.renderShop();
+        },
+
+        renderBadges() {
+            const grid = document.getElementById('badges-grid');
+            grid.innerHTML = '';
+            let unlockedCount = 0;
+            BADGES.forEach(b => {
+                const unlocked = b.check(State);
+                if (unlocked) unlockedCount++;
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-3.5 text-center border-2 transition ${unlocked ? 'bg-white border-violet-300 shadow-md' : 'bg-slate-100/80 border-slate-200 opacity-60 grayscale'}`;
+                card.innerHTML = `
+                    <div class="text-4xl mb-1.5 ${unlocked ? 'anim-bounce' : ''}">${b.icon}</div>
+                    <div class="font-bold text-xs text-slate-800 leading-tight">${b.name}</div>
+                    <div class="text-[10px] font-semibold text-slate-500 mt-1">${b.desc}</div>
+                    <div class="mt-2 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">
+                        ${unlocked ? '✅ Dibuka' : '🔒 Terkunci'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            document.getElementById('badges-count').textContent = `${unlockedCount}/${BADGES.length}`;
+        },
+
+        showDialog({ icon = '💡', title, body, buttons }) {
+            document.getElementById('dlg-icon').textContent = icon;
+            document.getElementById('dlg-title').textContent = title;
+            document.getElementById('dlg-body').innerHTML = body;
+            const act = document.getElementById('dlg-actions');
+            act.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = `btn-3d px-4 py-2.5 rounded-2xl font-bold text-sm flex-1 ${b.cls}`;
+                btn.textContent = b.label;
+                btn.onclick = () => {
+                    document.getElementById('dialog-modal').classList.add('hidden');
+                    if (b.onClick) b.onClick();
+                };
+                act.appendChild(btn);
+            });
+            document.getElementById('dialog-modal').classList.remove('hidden');
+        },
+
+        confirmReset() {
+            SoundFX.click();
+            this.showDialog({
+                icon: '⚙️',
+                title: 'Tetapan Permainan',
+                body: 'Adakah kamu mahu memadam semua bintang & markah untuk bermula semula dari awal?',
+                buttons: [
+                    { label: 'Batal', cls: 'bg-slate-200 border-slate-400 text-slate-700' },
+                    {
+                        label: 'Mula Semula',
+                        cls: 'bg-rose-500 border-rose-700 text-white',
+                        onClick: () => {
+                            State = DefaultState();
+                            saveState();
+                            this.refreshAllUI();
+                            this.renderMap();
+                        }
+                    }
+                ]
+            });
+        }
+    };
+
+    /* =============================================================
+       8. ENJIN PERMAINAN UTAMA & 4 MEKANIK MINIGAME INTERAKTIF
+       ============================================================= */
+    const Game = {
+        level: null,
+        qIndex: 0,
+        score: 0,
+        correctCount: 0,
+        totalSteps: 0,
+        hearts: 3,
+        combo: 0,
+        timeLeft: 30,
+        isFrozen: false,
+        freezeTimeout: null,
+        doubleActive: false,
+        timerInterval: null,
+        rafId: null,
+        stageLocked: false,
+
+        // Pemboleh ubah khas minigame
+        scrambleSelected: [],
+        memoryState: null,
+        catcherState: null,
+        balloonState: null,
+
+        stopAllLoops() {
+            if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+            if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+            if (this.freezeTimeout) { clearTimeout(this.freezeTimeout); this.freezeTimeout = null; }
+            this.isFrozen = false;
+            document.getElementById('freeze-fx').classList.add('hidden');
+            document.getElementById('feedback-modal').classList.add('hidden');
+        },
+
+        startLevel(levelId) {
+            SoundFX.click();
+            this.stopAllLoops();
+            this.level = LEVELS.find(l => l.id === levelId);
+            if (!this.level) return;
+
+            this.qIndex = 0;
+            this.score = 0;
+            this.correctCount = 0;
+            this.hearts = 3;
+            this.combo = 0;
+            this.doubleActive = false;
+            this.stageLocked = false;
+            this.totalSteps = this.level.minigame === 'memory'
+                ? this.level.rounds.length
+                : this.level.questions.length;
+
+            // Papar skrin permainan
+            ['home', 'map', 'result', 'shop', 'badges'].forEach(id =>
+                document.getElementById('screen-' + id).classList.add('hidden')
+            );
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            document.getElementById('hud-level-name').textContent = `Tahap ${this.level.id}: ${this.level.title}`;
+            this.updateHUD();
+            this.loadStep();
+        },
+
+        exitToMap() {
+            this.stopAllLoops();
+            App.goTo('map');
+        },
+
+        replayLevel() {
+            if (this.level) this.startLevel(this.level.id);
+        },
+
+        nextLevel() {
+            const nextId = this.level ? this.level.id + 1 : 1;
+            if (nextId <= LEVELS.length) this.startLevel(nextId);
+            else App.goTo('map');
+        },
+
+        updateHUD() {
+            document.getElementById('hud-score').textContent = this.score;
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, this.hearts)) + '🤍'.repeat(Math.max(0, 3 - this.hearts));
+
+            const comboEl = document.getElementById('hud-combo');
+            if (this.combo >= 2) {
+                comboEl.classList.remove('hidden');
+                comboEl.textContent = `🔥 x${this.combo}`;
+            } else {
+                comboEl.classList.add('hidden');
+            }
+
+            document.getElementById('hud-2x-badge').classList.toggle('hidden', !this.doubleActive);
+
+            const stepNum = Math.min(this.qIndex + 1, this.totalSteps);
+            const stepLabel = this.level.minigame === 'memory' ? 'Pusingan' : 'Soalan';
+            document.getElementById('hud-progress-text').textContent = `${stepLabel} ${stepNum}/${this.totalSteps}`;
+            document.getElementById('hud-progress-bar').style.width = `${(stepNum / this.totalSteps) * 100}%`;
+
+            // Kemas kini bilangan & status Power-Up
+            ['fifty', 'freeze', 'double', 'hint'].forEach(k => {
+                const count = State.powerups[k] || 0;
+                document.getElementById('count-' + k).textContent = count;
+                const btn = document.getElementById('pu-' + k);
+                // 50:50 tidak digunakan dalam Susun Ayat & Padanan Kad
+                const notSupported = (k === 'fifty' && (this.level.minigame === 'scramble' || this.level.minigame === 'memory'));
+                btn.disabled = count <= 0 || notSupported;
+            });
+        },
+
+        startTimer(seconds) {
+            if (this.timerInterval) clearInterval(this.timerInterval);
+            this.timeLeft = seconds;
+            const pill = document.getElementById('hud-timer-pill');
+            const txt = document.getElementById('hud-timer');
+            txt.textContent = this.timeLeft + 's';
+            pill.className = 'flex items-center gap-1 text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full min-w-[54px] justify-center';
+
+            this.timerInterval = setInterval(() => {
+                if (this.isFrozen || this.stageLocked) return;
+                this.timeLeft--;
+                txt.textContent = this.timeLeft + 's';
+                if (this.timeLeft <= 8) {
+                    pill.className = 'flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full min-w-[54px] justify-center animate-pulse';
+                }
+                if (this.timeLeft <= 0) {
+                    clearInterval(this.timerInterval);
+                    this.handleAnswer(false, 'Masa tamat! Jangan risau, cuba lagi pada soalan seterusnya ya! ⏰');
+                }
+            }, 1000);
+        },
+
+        loadStep() {
+            if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+            this.stageLocked = false;
+            this.updateHUD();
+            this.startTimer(this.level.timeLimit);
+
+            const type = this.level.minigame;
+            if (type === 'quiz') this.renderQuiz();
+            else if (type === 'balloon') this.renderBalloonGame();
+            else if (type === 'scramble') this.renderScrambleGame();
+            else if (type === 'memory') this.renderMemoryGame();
+            else if (type === 'catcher') this.renderCatcherGame();
+        },
+
+        /* ---------------------------------------------------------
+           MINIGAME A: KUIZ BERGAMBAR / TEKA RAJAH AJAIB
+           --------------------------------------------------------- */
+        renderQuiz() {
+            const q = this.level.questions[this.qIndex];
+            const stage = document.getElementById('game-stage');
+            const artSvg = SVG_ART[q.art] ? SVG_ART[q.art]() : '';
+            const btnColors = [
+                'from-sky-400 to-sky-500 border-sky-700 text-white',
+                'from-amber-300 to-amber-400 border-amber-600 text-amber-950',
+                'from-pink-400 to-rose-500 border-rose-700 text-white',
+                'from-violet-400 to-purple-500 border-purple-700 text-white'
+            ];
+
+            stage.innerHTML = `
+                <div class="bg-white rounded-3xl p-3 shadow-md border-2 border-sky-100 anim-pop">
+                    <div class="w-full h-36 rounded-2xl overflow-hidden bg-sky-50 flex items-center justify-center">
+                        ${artSvg}
+                    </div>
+                    <p class="text-center text-slate-800 font-bold text-sm sm:text-base mt-3 px-1 leading-snug">
+                        ${q.prompt}
+                    </p>
+                </div>
+                <div id="quiz-options" class="grid grid-cols-1 gap-2.5 mt-3.5 my-auto">
+                    ${q.options.map((opt, idx) => `
+                        <button data-idx="${idx}" onclick="Game.checkQuiz(${idx}, this)"
+                            class="quiz-opt-btn btn-3d w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b ${btnColors[idx]} font-bold text-sm sm:text-base shadow-sm flex items-center gap-3 text-left">
+                            <span class="w-7 h-7 rounded-full bg-white/30 flex items-center justify-center text-xs font-extrabold shrink-0">${['A','B','C','D'][idx]}</span>
+                            <span class="leading-tight">${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        },
+
+        checkQuiz(idx, btnEl) {
+            if (this.stageLocked) return;
+            const q = this.level.questions[this.qIndex];
+            const isCorrect = idx === q.answer;
+            if (!isCorrect && btnEl) btnEl.classList.add('anim-shake');
+            this.handleAnswer(isCorrect, q.note);
+        },
+
+        /* ---------------------------------------------------------
+           MINIGAME B: PECAH BELON PENJODOH BILANGAN (INTERAKTIF)
+           --------------------------------------------------------- */
+        renderBalloonGame() {
+            const q = this.level.questions[this.qIndex];
+            const stage = document.getElementById('game-stage');
+            const artSvg = SVG_ART[q.art] ? SVG_ART[q.art]() : '';
+
+            stage.innerHTML = `
+                <div class="bg-white rounded-3xl p-2.5 shadow-sm border-2 border-pink-200 flex items-center gap-3 anim-pop">
+                    <div class="w-24 h-20 rounded-2xl overflow-hidden shrink-0 border border-pink-100">
+                        ${artSvg}
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">🎈 SENTUH BELON YANG BETUL!</span>
+                        <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1 leading-snug">${q.prompt}</p>
+                    </div>
+                </div>
+                <div id="balloon-arena" class="relative flex-1 min-h-[250px] mt-3 rounded-3xl overflow-hidden bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-100 border-2 border-sky-300 shadow-inner">
+                    <div class="pointer-events-none absolute bottom-0 inset-x-0 h-8 bg-emerald-400/60 rounded-t-[100%]"></div>
+                </div>
+            `;
+
+            const arena = document.getElementById('balloon-arena');
+            const palette = ['#f43f5e', '#f59e0b', '#8b5cf6', '#10b981'];
+            // Susun secara rawak kedudukan X bagi 4 belon
+            const lanes = [8, 30, 52, 72].sort(() => Math.random() - 0.5);
+
+            this.balloonState = {
+                items: q.options.map((text, idx) => {
+                    const el = document.createElement('div');
+                    el.className = 'balloon-item flex flex-col items-center';
+                    el.dataset.idx = idx;
+                    const color = palette[idx % palette.length];
+                    el.innerHTML = `
+                        <div class="relative w-[84px] h-[94px] flex items-center justify-center">
+                            <svg viewBox="0 0 90 105" class="w-full h-full drop-shadow-md">
+                                <ellipse cx="45" cy="44" rx="40" ry="42" fill="${color}" stroke="#ffffff" stroke-width="3"/>
+                                <ellipse cx="30" cy="28" rx="8" ry="14" transform="rotate(-25 30 28)" fill="#ffffff" opacity="0.35"/>
+                                <polygon points="40,86 50,86 45,93" fill="${color}"/>
+                                <path d="M45 93 Q40 99 47 104" stroke="#64748b" stroke-width="2" fill="none"/>
+                            </svg>
+                            <span class="absolute top-[30px] text-white font-bold text-xs sm:text-sm drop-shadow px-1 text-center leading-tight">${text}</span>
+                        </div>
+                    `;
+                    el.onclick = () => this.popBalloon(idx, el);
+                    arena.appendChild(el);
+                    return {
+                        idx,
+                        el,
+                        xPercent: lanes[idx],
+                        y: 160 + idx * 52,
+                        speed: 0.42 + Math.random() * 0.25,
+                        phase: Math.random() * Math.PI * 2,
+                        removed: false
+                    };
+                })
+            };
+
+            const animateBalloons = () => {
+                if (this.stageLocked || !this.balloonState) return;
+                const h = arena.clientHeight || 280;
+                this.balloonState.items.forEach(b => {
+                    if (b.removed) return;
+                    b.y -= b.speed;
+                    b.phase += 0.035;
+                    if (b.y < -95) b.y = h + 20; // Belon muncul semula dari bawah supaya adil!
+                    const sway = Math.sin(b.phase) * 8;
+                    b.el.style.left = `calc(${b.xPercent}% + ${sway}px)`;
+                    b.el.style.top = b.y + 'px';
+                });
+                this.rafId = requestAnimationFrame(animateBalloons);
+            };
+            this.rafId = requestAnimationFrame(animateBalloons);
+        },
+
+        popBalloon(idx, el) {
+            if (this.stageLocked) return;
+            SoundFX.pop();
+            const q = this.level.questions[this.qIndex];
+            const isCorrect = idx === q.answer;
+            el.style.transform = 'scale(1.35)';
+            el.style.opacity = '0';
+            this.handleAnswer(isCorrect, q.note);
+        },
+
+        /* ---------------------------------------------------------
+           MINIGAME C: SUSUN AYAT (WORD TILE BUILDER)
+           --------------------------------------------------------- */
+        renderScrambleGame() {
+            const q = this.level.questions[this.qIndex];
+            const stage = document.getElementById('game-stage');
+            const artSvg = SVG_ART[q.art] ? SVG_ART[q.art]() : '';
+
+            // Kocok susunan perkataan supaya tidak sama dengan jawapan asal
+            let shuffled = q.words.map((w, i) => ({ word: w, id: i }));
+            do {
+                shuffled.sort(() => Math.random() - 0.5);
+            } while (shuffled.every((item, i) => item.word === q.words[i]));
+
+            this.scrambleSelected = [];
+            this.scramblePool = shuffled;
+
+            stage.innerHTML = `
+                <div class="bg-white rounded-3xl p-3 shadow-md border-2 border-emerald-200 anim-pop">
+                    <div class="w-full h-32 rounded-2xl overflow-hidden bg-emerald-50 flex items-center justify-center">
+                        ${artSvg}
+                    </div>
+                    <p class="text-center text-slate-800 font-bold text-sm mt-2">${q.prompt}</p>
+                </div>
+
+                <!-- Kotak Susunan Jawapan -->
+                <div class="mt-3 bg-emerald-50 border-2 border-dashed border-emerald-400 rounded-3xl p-3 min-h-[74px] flex flex-wrap items-center justify-center gap-2" id="scramble-slots">
+                    <span class="text-xs font-bold text-emerald-600/70">Ketik kad di bawah untuk menyusun ayat...</span>
+                </div>
+
+                <!-- Kad Perkataan Tersedia -->
+                <div id="scramble-pool" class="mt-3 flex flex-wrap items-center justify-center gap-2.5 my-auto"></div>
+
+                <!-- Butang Semak & Padam -->
+                <div class="grid grid-cols-3 gap-2 mt-3">
+                    <button onclick="Game.clearScramble()" class="btn-3d py-3 rounded-2xl bg-slate-200 border-slate-400 text-slate-700 font-bold text-sm">
+                        🔄 Semula
+                    </button>
+                    <button id="btn-check-scramble" onclick="Game.checkScramble()" disabled class="btn-3d col-span-2 py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-700 text-white font-bold text-base shadow">
+                        ✅ Semak Ayat!
+                    </button>
+                </div>
+            `;
+            this.updateScrambleUI();
+        },
+
+        updateScrambleUI() {
+            const slotsEl = document.getElementById('scramble-slots');
+            const poolEl = document.getElementById('scramble-pool');
+            const q = this.level.questions[this.qIndex];
+
+            if (this.scrambleSelected.length === 0) {
+                slotsEl.innerHTML = '<span class="text-xs font-bold text-emerald-600/70">Ketik kad di bawah untuk menyusun ayat...</span>';
+            } else {
+                slotsEl.innerHTML = this.scrambleSelected.map((item, pos) => `
+                    <button onclick="Game.removeScrambleWord(${pos})" class="btn-3d bg-emerald-500 border-emerald-700 text-white font-bold text-sm px-3.5 py-2 rounded-2xl anim-pop">
+                        ${item.word}
+                    </button>
+                `).join('');
+            }
+
+            poolEl.innerHTML = this.scramblePool.map(item => {
+                const used = this.scrambleSelected.some(s => s.id === item.id);
+                return `
+                    <button onclick="Game.pickScrambleWord(${item.id})" ${used ? 'disabled' : ''}
+                        class="btn-3d bg-white border-sky-300 text-sky-900 font-bold text-base px-4 py-2.5 rounded-2xl shadow-sm">
+                        ${item.word}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('btn-check-scramble').disabled = this.scrambleSelected.length !== q.words.length;
+        },
+
+        pickScrambleWord(id) {
+            if (this.stageLocked) return;
+            SoundFX.click();
+            const item = this.scramblePool.find(i => i.id === id);
+            if (item && !this.scrambleSelected.some(s => s.id === id)) {
+                this.scrambleSelected.push(item);
+                this.updateScrambleUI();
+            }
+        },
+
+        removeScrambleWord(pos) {
+            if (this.stageLocked) return;
+            SoundFX.click();
+            this.scrambleSelected.splice(pos, 1);
+            this.updateScrambleUI();
+        },
+
+        clearScramble() {
+            SoundFX.click();
+            this.scrambleSelected = [];
+            this.updateScrambleUI();
+        },
+
+        checkScramble() {
+            if (this.stageLocked) return;
+            const q = this.level.questions[this.qIndex];
+            const userSentence = this.scrambleSelected.map(s => s.word).join(' ');
+            const correctSentence = q.words.join(' ');
+            this.handleAnswer(userSentence === correctSentence, q.note);
+        },
+
+        /* ---------------------------------------------------------
+           MINIGAME D: PADANAN KAD MEMORI (KATA ADJEKTIF & SENDI)
+           --------------------------------------------------------- */
+        renderMemoryGame() {
+            const round = this.level.rounds[this.qIndex];
+            const stage = document.getElementById('game-stage');
+
+            // Bina 8 kad (4 gambar + 4 perkataan) & kocok
+            let cards = [];
+            round.pairs.forEach(p => {
+                cards.push({ pairId: p.id, type: 'pic', content: p.icon, sub: p.label, matched: false });
+                cards.push({ pairId: p.id, type: 'word', content: p.word, sub: 'Perkataan', matched: false });
+            });
+            cards.sort(() => Math.random() - 0.5);
+
+            this.memoryState = { cards, flipped: [], lock: false, matchedPairs: 0, totalPairs: round.pairs.length };
+
+            stage.innerHTML = `
+                <div class="bg-white rounded-2xl p-2.5 shadow-sm border-2 border-amber-200 text-center mb-3 anim-pop">
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">🃏 CARI 4 PASANGAN YANG SAMA!</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">${round.title}</p>
+                </div>
+                <div id="memory-grid" class="grid grid-cols-2 gap-2.5 flex-1 content-center">
+                    ${cards.map((c, idx) => `
+                        <div id="mcard-${idx}" onclick="Game.flipMemoryCard(${idx})" class="mem-card h-[86px]">
+                            <div class="mem-card-inner">
+                                <div class="mem-face bg-gradient-to-br from-amber-400 to-orange-400 border-b-4 border-orange-600 shadow text-white text-3xl font-bold">
+                                    ❓
+                                </div>
+                                <div class="mem-face mem-back ${c.type === 'pic' ? 'bg-sky-50 border-2 border-sky-300' : 'bg-emerald-50 border-2 border-emerald-300'} shadow p-2 text-center">
+                                    <div class="${c.type === 'pic' ? 'text-3xl leading-none' : 'text-sm sm:text-base font-extrabold text-emerald-800'}">${c.content}</div>
+                                    <div class="text-[10px] font-bold text-slate-500 mt-1">${c.sub}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        },
+
+        flipMemoryCard(idx) {
+            const ms = this.memoryState;
+            if (!ms || ms.lock || this.stageLocked) return;
+            const card = ms.cards[idx];
+            if (card.matched || ms.flipped.includes(idx)) return;
+
+            SoundFX.click();
+            document.getElementById('mcard-' + idx).classList.add('flipped');
+            ms.flipped.push(idx);
+
+            if (ms.flipped.length === 2) {
+                ms.lock = true;
+                const [a, b] = ms.flipped;
+                if (ms.cards[a].pairId === ms.cards[b].pairId) {
+                    // Padanan Betul!
+                    SoundFX.correct();
+                    ms.cards[a].matched = true;
+                    ms.cards[b].matched = true;
+                    document.getElementById('mcard-' + a).classList.add('matched');
+                    document.getElementById('mcard-' + b).classList.add('matched');
+                    ms.matchedPairs++;
+                    const pts = this.doubleActive ? 100 : 50;
+                    this.score += pts;
+                    FX.floatText(`+${pts} ✨`, 'text-emerald-500');
+                    this.updateHUD();
+                    ms.flipped = [];
+                    ms.lock = false;
+
+                    if (ms.matchedPairs === ms.totalPairs) {
+                        setTimeout(() => {
+                            this.handleAnswer(true, 'Syabas! Kamu berjaya memadankan semua gambar dengan Kata Adjektif & Kata Sendi yang tepat!');
+                        }, 450);
+                    }
+                } else {
+                    // Tidak sepadan, tutup semula
+                    setTimeout(() => {
+                        document.getElementById('mcard-' + a)?.classList.remove('flipped');
+                        document.getElementById('mcard-' + b)?.classList.remove('flipped');
+                        ms.flipped = [];
+                        ms.lock = false;
+                    }, 750);
+                }
+            }
+        },
+
+        /* ---------------------------------------------------------
+           MINIGAME E: TANGKAP BINTANG (ARCADE KATA HUBUNG & TANYA)
+           --------------------------------------------------------- */
+        renderCatcherGame() {
+            const q = this.level.questions[this.qIndex];
+            const stage = document.getElementById('game-stage');
+
+            stage.innerHTML = `
+                <div class="bg-white rounded-2xl p-2.5 shadow-sm border-2 border-cyan-200 text-center anim-pop">
+                    <span class="text-[10px] font-bold bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full">⭐ GERAKKAN KIKO UNTUK TANGKAP BINTANG BETUL!</span>
+                    <p class="text-sm font-bold text-slate-800 mt-1 leading-snug">${q.prompt}</p>
+                </div>
+
+                <!-- Pentas Tangkap Bintang -->
+                <div id="catcher-arena" class="relative flex-1 min-h-[225px] mt-2.5 rounded-3xl overflow-hidden bg-gradient-to-b from-indigo-900 via-indigo-700 to-sky-500 border-2 border-indigo-400 shadow-inner touch-none">
+                    <!-- Bintang Hiasan Latar -->
+                    <div class="pointer-events-none absolute top-4 left-6 text-yellow-200 opacity-50 text-xs">✦</div>
+                    <div class="pointer-events-none absolute top-10 right-10 text-yellow-200 opacity-60 text-sm">✦</div>
+                    <div class="pointer-events-none absolute top-24 left-1/2 text-yellow-200 opacity-40 text-xs">✦</div>
+
+                    <!-- Pemain: Kiko & Bakul Bintang -->
+                    <div id="catcher-player" class="absolute bottom-2 w-20 flex flex-col items-center pointer-events-none" style="left: 50%; transform: translateX(-50%);">
+                        <div class="w-12 h-12 -mb-2">${SVG_ART.kiko('happy')}</div>
+                        <div class="w-16 h-6 bg-amber-400 border-2 border-amber-700 rounded-b-xl rounded-t-sm shadow flex items-center justify-center text-[10px] font-bold text-amber-950">
+                            BAKUL
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Butang Kawalan Sentuh Kiri & Kanan (Mesra Telefon) -->
+                <div class="grid grid-cols-2 gap-3 mt-2.5">
+                    <button onpointerdown="Game.moveCatcher(-18)" class="btn-3d py-2.5 rounded-2xl bg-cyan-400 border-cyan-700 text-white font-bold text-lg shadow">
+                        ◀️ Kiri
+                    </button>
+                    <button onpointerdown="Game.moveCatcher(18)" class="btn-3d py-2.5 rounded-2xl bg-cyan-400 border-cyan-700 text-white font-bold text-lg shadow">
+                        Kanan ▶️
+                    </button>
+                </div>
+            `;
+
+            const arena = document.getElementById('catcher-arena');
+            const playerEl = document.getElementById('catcher-player');
+
+            // Sokongan seret sentuh (touch/mouse drag) terus atas pentas!
+            const setPlayerFromPointer = (clientX) => {
+                const rect = arena.getBoundingClientRect();
+                const pct = ((clientX - rect.left) / rect.width) * 100;
+                if (this.catcherState) {
+                    this.catcherState.playerX = Math.max(12, Math.min(88, pct));
+                    playerEl.style.left = this.catcherState.playerX + '%';
+                }
+            };
+            arena.onpointerdown = (e) => setPlayerFromPointer(e.clientX);
+            arena.onpointermove = (e) => { if (e.buttons > 0 || e.pointerType === 'touch') setPlayerFromPointer(e.clientX); };
+
+            const allWords = [
+                { text: q.correct, isRight: true },
+                ...q.wrongs.map(w => ({ text: w, isRight: false }))
+            ].sort(() => Math.random() - 0.5);
+
+            const lanes = [18, 50, 82];
+
+            this.catcherState = {
+                playerX: 50,
+                orbs: allWords.map((item, idx) => {
+                    const el = document.createElement('div');
+                    el.className = 'absolute -translate-x-1/2 flex flex-col items-center pointer-events-none';
+                    el.innerHTML = `
+                        <div class="bg-gradient-to-b from-yellow-200 to-amber-400 border-2 border-white text-amber-950 font-extrabold text-xs px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+                            ⭐ ${item.text}
+                        </div>
+                    `;
+                    arena.appendChild(el);
+                    return {
+                        ...item,
+                        el,
+                        x: lanes[idx % lanes.length],
+                        y: -30 - idx * 75,
+                        speed: 1.05 + idx * 0.12,
+                        removed: false
+                    };
+                })
+            };
+
+            const loopCatcher = () => {
+                if (this.stageLocked || !this.catcherState) return;
+                const h = arena.clientHeight || 230;
+                const catchY = h - 62;
+
+                for (const orb of this.catcherState.orbs) {
+                    if (orb.removed) continue;
+                    orb.y += orb.speed;
+                    if (orb.y > h + 20) {
+                        orb.y = -35;
+                        orb.x = [18, 50, 82][Math.floor(Math.random() * 3)];
+                    }
+                    orb.el.style.left = orb.x + '%';
+                    orb.el.style.top = orb.y + 'px';
+
+                    // Semak pelanggaran dengan bakul Kiko
+                    if (orb.y >= catchY - 12 && orb.y <= catchY + 28 && Math.abs(orb.x - this.catcherState.playerX) < 19) {
+                        orb.removed = true;
+                        orb.el.remove();
+                        this.handleAnswer(orb.isRight, q.note);
+                        return;
+                    }
+                }
+                this.rafId = requestAnimationFrame(loopCatcher);
+            };
+            this.rafId = requestAnimationFrame(loopCatcher);
+        },
+
+        moveCatcher(delta) {
+            if (!this.catcherState || this.stageLocked) return;
+            SoundFX.click();
+            this.catcherState.playerX = Math.max(12, Math.min(88, this.catcherState.playerX + delta));
+            const p = document.getElementById('catcher-player');
+            if (p) p.style.left = this.catcherState.playerX + '%';
+        },
+
+        /* ---------------------------------------------------------
+           SISTEM POWER-UP DALAM PERMAINAN
+           --------------------------------------------------------- */
+        usePowerUp(key) {
+            if (this.stageLocked || (State.powerups[key] || 0) <= 0) return;
+            const type = this.level.minigame;
+
+            // 1. 50:50 Buang Salah
+            if (key === 'fifty') {
+                if (type === 'quiz') {
+                    const q = this.level.questions[this.qIndex];
+                    const wrongBtns = [...document.querySelectorAll('.quiz-opt-btn')]
+                        .filter(b => Number(b.dataset.idx) !== q.answer && !b.disabled);
+                    if (wrongBtns.length === 0) return;
+                    wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => {
+                        b.disabled = true;
+                        b.style.opacity = '0.2';
+                    });
+                } else if (type === 'balloon' && this.balloonState) {
+                    const q = this.level.questions[this.qIndex];
+                    const wrongs = this.balloonState.items.filter(b => b.idx !== q.answer && !b.removed);
+                    if (wrongs.length === 0) return;
+                    wrongs.slice(0, 2).forEach(b => { b.removed = true; b.el.style.display = 'none'; });
+                } else if (type === 'catcher' && this.catcherState) {
+                    const wrongs = this.catcherState.orbs.filter(o => !o.isRight && !o.removed);
+                    if (wrongs.length === 0) return;
+                    wrongs.slice(0, 1).forEach(o => { o.removed = true; o.el.remove(); });
+                } else {
+                    return;
+                }
+                State.powerups.fifty--;
+                SoundFX.powerup();
+                FX.floatText('✂️ Salah Dibuang!', 'text-pink-500');
+            }
+
+            // 2. Beku Masa (10 saat)
+            else if (key === 'freeze') {
+                if (this.isFrozen) return;
+                State.powerups.freeze--;
+                this.isFrozen = true;
+                SoundFX.powerup();
+                document.getElementById('freeze-fx').classList.remove('hidden');
+                FX.floatText('❄️ Masa Beku 10s!', 'text-sky-500');
+                this.freezeTimeout = setTimeout(() => {
+                    this.isFrozen = false;
+                    document.getElementById('freeze-fx').classList.add('hidden');
+                }, 10000);
+            }
+
+            // 3. Ganda Markah 2x
+            else if (key === 'double') {
+                if (this.doubleActive) return;
+                State.powerups.double--;
+                this.doubleActive = true;
+                SoundFX.powerup();
+                FX.floatText('⚡ MARKAH 2X!', 'text-amber-500');
+            }
+
+            // 4. Petunjuk Kiko
+            else if (key === 'hint') {
+                State.powerups.hint--;
+                SoundFX.powerup();
+                let hintMsg = 'Fokus dan baca soalan dengan teliti ya!';
+                if (type === 'memory' && this.memoryState) {
+                    // Bantu buka satu pasangan secara automatik!
+                    const unmatched = this.memoryState.cards.find(c => !c.matched);
+                    if (unmatched) {
+                        hintMsg = `Kiko tolong beritahu! Cari pasangan untuk <b>"${unmatched.content}"</b>!`;
+                    }
+                } else {
+                    const q = this.level.questions[this.qIndex];
+                    if (q && q.hint) hintMsg = q.hint;
+                }
+                App.showDialog({
+                    icon: '💡',
+                    title: 'Petunjuk Kiko!',
+                    body: hintMsg,
+                    buttons: [{ label: 'Terima Kasih Kiko! 😊', cls: 'bg-violet-500 border-violet-700 text-white' }]
+                });
+            }
+
+            saveState();
+            this.updateHUD();
+        },
+
+        /* ---------------------------------------------------------
+           PENILAIAN JAWAPAN & MODAL MAKLUM BALAS
+           --------------------------------------------------------- */
+        handleAnswer(isCorrect, noteText) {
+            this.stageLocked = true;
+            if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+            if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+
+            const card = document.getElementById('feedback-card');
+            const icon = document.getElementById('fb-icon');
+            const title = document.getElementById('fb-title');
+            const desc = document.getElementById('fb-desc');
+            const btn = document.getElementById('fb-next-btn');
+
+            if (isCorrect) {
+                SoundFX.correct();
+                FX.confetti(20);
+                this.correctCount++;
+                this.combo++;
+                if (this.combo > State.bestCombo) State.bestCombo = this.combo;
+
+                const basePts = 100 + (this.combo > 1 ? (this.combo - 1) * 20 : 0);
+                const finalPts = this.doubleActive ? basePts * 2 : basePts;
+                this.score += finalPts;
+                this.doubleActive = false;
+
+                FX.floatText(`+${finalPts} ⭐`, 'text-emerald-500');
+
+                card.className = 'w-full bg-white rounded-3xl p-4 shadow-2xl border-4 border-emerald-400 anim-pop';
+                icon.textContent = this.combo >= 3 ? '🔥' : '🌟';
+                title.className = 'text-lg font-bold text-emerald-700';
+                title.textContent = this.combo >= 3 ? `HEBAT! Kombo x${this.combo}! (+${finalPts})` : `Betul! Syabas Adik! (+${finalPts})`;
+                btn.className = 'btn-3d w-full mt-3.5 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-bold text-base';
+            } else {
+                SoundFX.wrong();
+                this.combo = 0;
+                this.hearts = Math.max(0, this.hearts - 1);
+                this.doubleActive = false;
+
+                card.className = 'w-full bg-white rounded-3xl p-4 shadow-2xl border-4 border-rose-400 anim-pop';
+                icon.textContent = '🦊';
+                title.className = 'text-lg font-bold text-rose-600';
+                title.textContent = 'Ops, hampir tepat! Cuba lagi ya!';
+                btn.className = 'btn-3d w-full mt-3.5 py-3 rounded-2xl bg-rose-500 border-rose-700 text-white font-bold text-base';
+            }
+
+            desc.innerHTML = `<span class="text-sky-700 font-bold">Tahukah Adik?</span> ${noteText || ''}`;
+            this.updateHUD();
+            document.getElementById('feedback-modal').classList.remove('hidden');
+        },
+
+        closeFeedbackAndContinue() {
+            SoundFX.click();
+            document.getElementById('feedback-modal').classList.add('hidden');
+            this.qIndex++;
+
+            if (this.hearts <= 0 || this.qIndex >= this.totalSteps) {
+                this.finishLevel();
+            } else {
+                this.loadStep();
+            }
+        },
+
+        finishLevel() {
+            this.stopAllLoops();
+            const acc = Math.round((this.correctCount / this.totalSteps) * 100);
+            let earnedStars = 0;
+            if (acc >= 90) earnedStars = 3;
+            else if (acc >= 60) earnedStars = 2;
+            else if (acc >= 30 || this.correctCount >= 1) earnedStars = 1;
+
+            const coinsEarned = Math.max(15, Math.round(this.score / 10));
+
+            // Simpan kemajuan ke State
+            State.coins += coinsEarned;
+            State.totalScore += this.score;
+            if (earnedStars > (State.stars[this.level.id] || 0)) {
+                State.stars[this.level.id] = earnedStars;
+            }
+            saveState();
+
+            // Papar Skrin Keputusan
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            const isSuccess = earnedStars >= 1;
+            document.getElementById('res-mascot').innerHTML = SVG_ART.kiko(isSuccess ? 'happy' : 'sad');
+            document.getElementById('res-title').textContent = earnedStars === 3
+                ? 'CEMERLANG! 👑'
+                : (isSuccess ? 'TAHNIAH ADIK! 🎉' : 'JANGAN PUTUS ASA! 💪');
+            document.getElementById('res-subtitle').textContent = earnedStars === 3
+                ? `Kamu telah menguasai ${this.level.title} dengan sempurna!`
+                : `Teruskan berlatih ${this.level.topic} bersama Kiko!`;
+
+            document.getElementById('res-stars').innerHTML = [1, 2, 3].map(s =>
+                `<span class="${s <= earnedStars ? 'scale-110 drop-shadow' : 'opacity-25 grayscale'} transition">${'⭐'}</span>`
+            ).join('');
+
+            document.getElementById('res-score').textContent = this.score;
+            document.getElementById('res-acc').textContent = acc + '%';
+            document.getElementById('res-coins').textContent = `+${coinsEarned} 🪙`;
+
+            const nextBtn = document.getElementById('btn-next-level');
+            if (this.level.id >= LEVELS.length) {
+                nextBtn.textContent = '🏆 Lihat Lencana Saya';
+                nextBtn.onclick = () => App.goTo('badges');
+            } else {
+                nextBtn.textContent = `Tahap ${this.level.id + 1} Seterusnya ➡️`;
+                nextBtn.onclick = () => Game.nextLevel();
+            }
+
+            if (isSuccess) {
+                SoundFX.win();
+                FX.confetti(45);
+            }
+            App.refreshAllUI();
+        }
+    };
+
+    // Sokongan papan kekunci (Anak panah Kiri/Kanan untuk minigame Tangkap Bintang)
+    window.addEventListener('keydown', (e) => {
+        if (Game.level && Game.level.minigame === 'catcher' && !Game.stageLocked) {
+            if (e.key === 'ArrowLeft') Game.moveCatcher(-14);
+            if (e.key === 'ArrowRight') Game.moveCatcher(14);
+        }
+    });
+
+    // Mulakan aplikasi apabila laman siap dimuatkan
+    window.onload = () => App.init();
+    </script>
+</body>
+</html>
