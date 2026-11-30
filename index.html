@@ -192,6 +192,104 @@
             animation: floatScore 0.9s ease-out forwards;
             text-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
+
+        /* =========================================================
+           PETA LAUTAN PULAU-KE-PULAU & ANIMASI CUTSCENE PELAYARAN
+           ========================================================= */
+        @keyframes waveSlide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes boatBob {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-3deg); }
+            50% { transform: translate(-50%, -50%) translateY(-6px) rotate(3deg); }
+        }
+        @keyframes cutsceneBoatBob {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+        @keyframes sailProgress {
+            0% { left: -12%; }
+            100% { left: 54%; }
+        }
+        @keyframes islandRise {
+            0% { transform: translateX(70px) scale(0.75); opacity: 0; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        @keyframes islandDepart {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateX(-90px) scale(0.7); opacity: 0; }
+        }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -28; }
+        }
+        @keyframes ripplePulse {
+            0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+        }
+        @keyframes seagullGlide {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(18px, -10px) scale(1.06); }
+        }
+
+        .ocean-map-bg {
+            background:
+                radial-gradient(circle at 20% 15%, rgba(255,255,255,0.22) 0%, transparent 35%),
+                radial-gradient(circle at 80% 45%, rgba(255,255,255,0.18) 0%, transparent 40%),
+                radial-gradient(circle at 30% 78%, rgba(255,255,255,0.2) 0%, transparent 35%),
+                linear-gradient(180deg, #38bdf8 0%, #0ea5e9 30%, #06b6d4 65%, #0284c7 100%);
+        }
+
+        .sea-path-active {
+            animation: dashFlow 1.2s linear infinite;
+        }
+
+        .kiko-boat-token {
+            position: absolute;
+            z-index: 30;
+            width: 68px;
+            height: 68px;
+            pointer-events: none;
+            transition: left 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            animation: boatBob 2.2s ease-in-out infinite;
+            filter: drop-shadow(0 6px 8px rgba(12, 74, 110, 0.38));
+        }
+
+        .island-ripple {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            width: 112px;
+            height: 76px;
+            border-radius: 9999px;
+            border: 3px solid rgba(255, 255, 255, 0.65);
+            animation: ripplePulse 2.4s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .wave-strip {
+            width: 200%;
+            animation: waveSlide 6s linear infinite;
+        }
+        .wave-strip-fast {
+            width: 200%;
+            animation: waveSlide 3.8s linear infinite;
+        }
+        .cutscene-boat-wrap {
+            animation: cutsceneBoatBob 1.6s ease-in-out infinite;
+        }
+        .cutscene-sail-move {
+            animation: sailProgress 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+        .cutscene-island-in {
+            animation: islandRise 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .cutscene-island-out {
+            animation: islandDepart 1.8s ease-in forwards;
+        }
+        .anim-seagull {
+            animation: seagullGlide 3.2s ease-in-out infinite;
+        }
     </style>
 </head>
 <body>
@@ -229,7 +327,7 @@
                     <span id="home-coins" class="font-bold text-amber-600 text-sm">120</span>
                     <span class="text-slate-300">|</span>
                     <span class="text-lg">⭐</span>
-                    <span id="home-stars" class="font-bold text-yellow-500 text-sm">0/18</span>
+                    <span id="home-stars" class="font-bold text-yellow-500 text-sm">0/30</span>
                 </div>
                 <button onclick="SoundFX.toggleMute()" id="btn-mute-home" class="btn-3d bg-white border-sky-200 text-sky-600 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm text-xl" aria-label="Tukar Bunyi">
                     🔊
@@ -281,17 +379,17 @@
         </section>
 
         <!-- =====================================================
-             SKRIN 2: PETA KEMBARA (6 TAHAP & PELBAGAI MINIGAMES)
+             SKRIN 2: PETA KEMBARA PULAU-KE-PULAU (10 TAHAP = 10 PULAU)
              ===================================================== -->
-        <section id="screen-map" class="hidden flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-sky-200 via-emerald-100 to-lime-100">
+        <section id="screen-map" class="hidden flex-1 flex flex-col overflow-hidden ocean-map-bg">
             <!-- Header Peta -->
-            <div class="px-4 pt-4 pb-3 bg-white/90 backdrop-blur-md shadow-sm rounded-b-3xl z-10 flex items-center justify-between border-b-2 border-sky-100">
-                <button onclick="App.goTo('home')" class="btn-3d bg-sky-100 border-sky-300 text-sky-700 px-3 py-2 rounded-2xl font-bold text-sm">
+            <div class="px-4 pt-3.5 pb-2.5 bg-white/92 backdrop-blur-md shadow-md rounded-b-3xl z-20 flex items-center justify-between border-b-2 border-sky-200">
+                <button onclick="App.goTo('home')" class="btn-3d bg-sky-100 border-sky-300 text-sky-700 px-3 py-1.5 rounded-2xl font-bold text-sm">
                     🏠 Utama
                 </button>
                 <div class="text-center">
-                    <h2 class="text-lg font-bold text-sky-900 leading-none">Peta Kembara</h2>
-                    <p class="text-[11px] font-semibold text-emerald-600 mt-0.5">Pilih Pulau & Minigame!</p>
+                    <h2 class="text-base font-bold text-sky-900 leading-none">🗺️ Peta 10 Pulau</h2>
+                    <p id="map-progress-sub" class="text-[11px] font-bold text-emerald-600 mt-0.5">Pulau Dibuka: 1/10</p>
                 </div>
                 <div class="flex items-center gap-1.5 bg-amber-100 px-3 py-1.5 rounded-2xl border border-amber-300">
                     <span>🪙</span>
@@ -299,25 +397,36 @@
                 </div>
             </div>
 
-            <!-- Laluan Pulau Berkelok (Boleh Skrol Secara Menegak) -->
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-5 relative">
-                <!-- Banner Kiko Tips -->
-                <div class="bg-white/90 rounded-3xl p-3 mb-4 shadow-sm border-2 border-sky-200 flex items-center gap-3">
-                    <div id="map-mascot-mini" class="w-12 h-12 shrink-0"></div>
-                    <div class="text-xs text-slate-700 leading-snug">
-                        <span class="font-bold text-sky-800 block">Hai Adik Hebat! 🌟</span>
-                        Kumpul 3 bintang pada setiap tahap untuk membuka semua lencana Juara BM Tahun 3!
+            <!-- Bar Status Pelayaran Atas Peta -->
+            <div class="px-3.5 pt-2.5 pb-1 z-10">
+                <div class="bg-white/90 backdrop-blur rounded-2xl px-3 py-2 shadow-sm border-2 border-sky-200 flex items-center gap-2.5">
+                    <div id="map-mascot-mini" class="w-10 h-10 shrink-0"></div>
+                    <div id="map-banner-text" class="text-[11px] text-slate-700 leading-snug font-semibold">
+                        <span class="font-bold text-sky-800 block">Kapten Kiko Sedia Berlayar! ⛵</span>
+                        Ketik pulau yang terbuka untuk membawa Kiko menyeberangi lautan!
                     </div>
                 </div>
+            </div>
 
-                <!-- Senarai Kad Tahap -->
-                <div id="map-levels-container" class="flex flex-col gap-4 pb-6">
-                    <!-- Dijana secara dinamik oleh JavaScript -->
+            <!-- Kanvas Peta Lautan Pulau-ke-Pulau (Boleh Skrol Menegak) -->
+            <div id="map-scroll-container" class="flex-1 overflow-y-auto no-scrollbar relative">
+                <div id="island-map-canvas" class="relative w-full" style="height: 1560px;">
+                    <!-- Lapisan Laluan Lautan SVG (Garis Putus-putus & Ombak) -->
+                    <svg id="map-paths-svg" viewBox="0 0 100 1560" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+
+                    <!-- Hiasan Lautan Comel (Ombak, Awan, Ikan) -->
+                    <div id="map-decor-layer" class="pointer-events-none absolute inset-0 z-0 overflow-hidden"></div>
+
+                    <!-- 10 Nod Pulau Dijana Dinamik -->
+                    <div id="map-levels-container" class="absolute inset-0 z-10"></div>
+
+                    <!-- Ikon Bot Kapten Kiko (Akan menyeberang dari pulau ke pulau!) -->
+                    <div id="map-kiko-token" class="kiko-boat-token" style="left: 28%; top: 90px;"></div>
                 </div>
             </div>
 
             <!-- Bar Navigasi Bawah -->
-            <nav class="bg-white/95 border-t-2 border-sky-100 px-4 py-2.5 flex items-center justify-around shadow-inner">
+            <nav class="bg-white/95 border-t-2 border-sky-100 px-4 py-2.5 flex items-center justify-around shadow-inner z-20">
                 <button onclick="App.goTo('map')" class="flex flex-col items-center text-sky-600 font-bold text-xs">
                     <span class="text-xl">🗺️</span><span>Peta</span>
                 </button>
@@ -331,6 +440,98 @@
                     <span class="text-xl">⚙️</span><span>Tetapan</span>
                 </button>
             </nav>
+        </section>
+
+        <!-- =====================================================
+             SKRIN 2B: CUTSCENE PELAYARAN KE PULAU SETERUSNYA
+             ===================================================== -->
+        <section id="screen-cutscene" class="hidden flex-1 flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-sky-400 via-sky-200 to-cyan-500">
+            <!-- Butang Langkau di Sudut Atas -->
+            <div class="relative z-30 flex items-center justify-between p-4">
+                <div id="cs-route-pill" class="bg-white/90 backdrop-blur px-3.5 py-1.5 rounded-full shadow text-xs font-bold text-sky-900 border-2 border-sky-200 flex items-center gap-1.5">
+                    <span>⛵</span> <span>Belayar ke Pulau 2</span>
+                </div>
+                <button onclick="Cutscene.finishNow()" class="btn-3d bg-white/90 border-sky-300 text-sky-800 px-3 py-1.5 rounded-2xl text-xs font-bold shadow">
+                    Langkau ⏭️
+                </button>
+            </div>
+
+            <!-- PENTAS ANIMASI LAUTAN & PULAU -->
+            <div class="relative flex-1 overflow-hidden">
+                <!-- Matahari / Bulan & Awan -->
+                <div id="cs-sun" class="absolute top-3 right-8 w-16 h-16 rounded-full bg-yellow-300 shadow-[0_0_40px_rgba(253,224,71,0.9)] anim-float"></div>
+                <div class="pointer-events-none absolute top-6 left-4 opacity-85 anim-cloud">
+                    <svg width="95" height="46" viewBox="0 0 90 45"><path d="M20 40h50a15 15 0 0 0 2-30 22 22 0 0 0-42-4A16 16 0 0 0 20 40z" fill="#fff"/></svg>
+                </div>
+                <div class="pointer-events-none absolute top-20 right-16 opacity-75 anim-cloud" style="animation-delay:-5s">
+                    <svg width="72" height="36" viewBox="0 0 90 45"><path d="M20 40h50a15 15 0 0 0 2-30 22 22 0 0 0-42-4A16 16 0 0 0 20 40z" fill="#fff"/></svg>
+                </div>
+
+                <!-- Burung Camar Terbang -->
+                <div class="pointer-events-none absolute top-14 left-1/3 text-white text-xl font-bold anim-seagull opacity-80">🕊️</div>
+                <div class="pointer-events-none absolute top-24 left-1/2 text-white text-sm font-bold anim-seagull opacity-70" style="animation-delay:-1.2s">🕊️</div>
+
+                <!-- Pulau Berlepas (Kiri - menjauh) -->
+                <div id="cs-from-island" class="absolute bottom-24 left-2 flex flex-col items-center opacity-80">
+                    <div class="text-4xl">🏝️</div>
+                    <div class="w-20 h-6 bg-amber-200 rounded-t-full border-t-4 border-emerald-400"></div>
+                </div>
+
+                <!-- Pulau Destinasi (Kanan - muncul megah!) -->
+                <div id="cs-to-island" class="absolute bottom-20 right-3 flex flex-col items-center z-10">
+                    <div id="cs-dest-sparkles" class="text-xl mb-1 anim-bounce">✨🌟✨</div>
+                    <div id="cs-dest-icon" class="text-6xl drop-shadow-lg">🎈</div>
+                    <div class="w-36 h-12 bg-gradient-to-b from-emerald-400 to-emerald-500 rounded-t-[60px] border-t-4 border-lime-200 shadow-lg flex items-end justify-center overflow-hidden">
+                        <div class="w-full h-4 bg-amber-200/90 rounded-t-full"></div>
+                    </div>
+                </div>
+
+                <!-- Ombak Belakang -->
+                <div class="absolute bottom-14 left-0 right-0 h-16 overflow-hidden z-10 opacity-80">
+                    <svg class="wave-strip h-full" viewBox="0 0 800 60" preserveAspectRatio="none">
+                        <path d="M0 30 Q50 5 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 L800 60 L0 60 Z" fill="#0284c7"/>
+                    </svg>
+                </div>
+
+                <!-- Bot Kapten Kiko Meredah Ombak! -->
+                <div id="cs-boat-mover" class="absolute bottom-14 z-20 w-28 h-28" style="left: -10%;">
+                    <div id="cs-boat-art" class="cutscene-boat-wrap w-full h-full drop-shadow-xl"></div>
+                </div>
+
+                <!-- Ombak Hadapan -->
+                <div class="absolute bottom-0 left-0 right-0 h-20 overflow-hidden z-20">
+                    <svg class="wave-strip-fast h-full" viewBox="0 0 800 70" preserveAspectRatio="none">
+                        <path d="M0 28 Q50 6 100 28 T200 28 T300 28 T400 28 T500 28 T600 28 T700 28 T800 28 L800 70 L0 70 Z" fill="#0369a1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- KOTAK DIALOG CERITA CUTSCENE & BUTANG MENDARAT -->
+            <div class="relative z-30 p-4 bg-gradient-to-t from-sky-950/90 via-sky-900/85 to-sky-900/60 backdrop-blur-md">
+                <div class="bg-white rounded-3xl p-4 shadow-2xl border-4 border-amber-300 anim-pop">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="cs-stage-badge" class="bg-amber-400 text-amber-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">TAHAP 2</span>
+                        <span id="cs-minigame-badge" class="bg-sky-100 text-sky-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">🎈 Pecah Belon!</span>
+                    </div>
+                    <h3 id="cs-title" class="text-xl font-bold text-sky-900 leading-tight">Pulau Penjodoh Bilangan</h3>
+                    <p id="cs-story" class="text-xs sm:text-sm font-semibold text-slate-600 mt-1 leading-relaxed">
+                        Wah! Lihat belon berwarna-warni di langit! Jom pecahkan belon penjodoh bilangan bersama Kiko!
+                    </p>
+
+                    <!-- Bar Kemajuan Pelayaran -->
+                    <div class="mt-3 flex items-center gap-2">
+                        <span class="text-xs">⛵</span>
+                        <div class="flex-1 h-2.5 bg-sky-100 rounded-full overflow-hidden border border-sky-200">
+                            <div id="cs-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-[2300ms] ease-out" style="width: 5%"></div>
+                        </div>
+                        <span id="cs-dest-mini-icon" class="text-xs">🏝️</span>
+                    </div>
+
+                    <button id="cs-go-btn" onclick="Cutscene.finishNow()" class="btn-3d w-full mt-3.5 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-700 text-white font-bold text-base shadow-lg">
+                        ⚓ Mendarat & Mula Main!
+                    </button>
+                </div>
+            </div>
         </section>
 
         <!-- =====================================================
@@ -607,6 +808,14 @@
                 const notes = [523, 659, 784, 659, 1046];
                 const times = [0, 0.11, 0.22, 0.34, 0.45];
                 notes.forEach((f, i) => playTone(f, i === 4 ? 0.4 : 0.12, 'triangle', 0.17, times[i]));
+            },
+            sail() {
+                const notes = [392, 493.88, 587.33, 783.99, 659.25, 783.99];
+                const times = [0, 0.12, 0.24, 0.36, 0.5, 0.62];
+                notes.forEach((f, i) => playTone(f, 0.18, 'triangle', 0.14, times[i]));
+            },
+            unlock() {
+                [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.16, 'sine', 0.15, i * 0.08));
             }
         };
     })();
@@ -1034,23 +1243,109 @@
                 <text x="52" y="52" font-size="22">🌟</text>
                 <text x="192" y="52" font-size="22">🌟</text>
             </svg>`;
-        }
+        },
+
+        // 21. Kapten Kiko dalam Bot Layar Comel (Untuk Peta & Cutscene)
+        kikoBoat() {
+            return `<svg viewBox="0 0 180 180" class="w-full h-full">
+                <!-- Tiang & Layar Ceria -->
+                <line x1="94" y1="22" x2="94" y2="112" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                <path d="M97 26 Q152 50 144 102 L97 102 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="3.5"/>
+                <path d="M97 48 L142 64 L144 78 L97 64 Z" fill="#f43f5e"/>
+                <polygon points="94,20 120,27 94,34" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                <!-- Kiko si Kapten -->
+                <ellipse cx="64" cy="62" rx="9" ry="16" transform="rotate(-24 64 62)" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                <ellipse cx="90" cy="62" rx="9" ry="16" transform="rotate(24 90 62)" fill="#d97706" stroke="#92400e" stroke-width="2.5"/>
+                <circle cx="77" cy="84" r="24" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+                <!-- Topi Kapten Putih Biru -->
+                <path d="M58 66 L96 66 L92 54 Q77 50 62 54 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+                <rect x="58" y="64" width="38" height="6" rx="3" fill="#1e3a8a"/>
+                <circle cx="77" cy="60" r="3" fill="#facc15"/>
+                <!-- Muka Kiko -->
+                <ellipse cx="77" cy="91" rx="14" ry="10" fill="#fef3c7"/>
+                <circle cx="69" cy="81" r="4" fill="#1e293b"/><circle cx="67.5" cy="79.5" r="1.5" fill="#fff"/>
+                <circle cx="85" cy="81" r="4" fill="#1e293b"/><circle cx="83.5" cy="79.5" r="1.5" fill="#fff"/>
+                <ellipse cx="77" cy="87" rx="4" ry="2.5" fill="#7c2d12"/>
+                <path d="M72 93 Q77 98 82 93" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <!-- Badan Bot Kayu Comel -->
+                <path d="M24 108 L156 108 L138 144 Q90 152 42 144 Z" fill="#b45309" stroke="#78350f" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M32 118 L148 118 L144 128 L36 128 Z" fill="#fbbf24"/>
+                <circle cx="62" cy="123" r="4" fill="#fff"/><circle cx="90" cy="123" r="4" fill="#fff"/><circle cx="118" cy="123" r="4" fill="#fff"/>
+                <!-- Buih Ombak Bawah Bot -->
+                <path d="M26 148 Q50 138 74 148 T122 148 T158 146" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+            </svg>`;
+        },
+
+        // Penjana Kad Rajah Pintar (untuk soalan tambahan supaya sentiasa berwarna-warni & jelas)
+        sceneCard({ bg = '#e0f2fe', accent = '#38bdf8', emoji = '🌟', subEmoji = '', label = '' }) {
+            return `<svg viewBox="0 0 260 140" class="w-full h-full">
+                <rect width="260" height="140" rx="18" fill="${bg}"/>
+                <circle cx="42" cy="30" r="24" fill="${accent}" opacity="0.25"/>
+                <circle cx="222" cy="112" r="32" fill="${accent}" opacity="0.22"/>
+                <circle cx="130" cy="62" r="42" fill="#ffffff" stroke="${accent}" stroke-width="4"/>
+                <text x="130" y="76" text-anchor="middle" font-size="44">${emoji}</text>
+                ${subEmoji ? `<text x="192" y="48" text-anchor="middle" font-size="26">${subEmoji}</text>` : ''}
+                ${label ? `<rect x="66" y="108" width="128" height="22" rx="11" fill="#ffffff" stroke="${accent}" stroke-width="2"/>
+                <text x="130" y="123" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">${label}</text>` : ''}
+            </svg>`;
+        },
+
+        // Ilustrasi Tambahan Khusus
+        hospital() { return this.sceneCard({ bg: '#fef2f2', accent: '#ef4444', emoji: '🏥', subEmoji: '🚑', label: 'HOSPITAL' }); },
+        keretaProton() { return this.sceneCard({ bg: '#eff6ff', accent: '#3b82f6', emoji: '🚗', subEmoji: '🇲🇾', label: 'PROTON SAGA' }); },
+        muridRamai() { return this.sceneCard({ bg: '#f0fdf4', accent: '#22c55e', emoji: '👦👧', subEmoji: '⚽', label: 'BERMAIN' }); },
+        pisau() { return this.sceneCard({ bg: '#fefce8', accent: '#eab308', emoji: '🔪', subEmoji: '🍉', label: 'TAJAM' }); },
+        baju() { return this.sceneCard({ bg: '#fdf2f8', accent: '#ec4899', emoji: '👕', subEmoji: '✨', label: 'BAJU KEMEJA' }); },
+        bukuTeks() { return this.sceneCard({ bg: '#eef2ff', accent: '#6366f1', emoji: '📘', subEmoji: '✏️', label: 'BUKU CERITA' }); },
+        berbasikal() { return this.sceneCard({ bg: '#ecfeff', accent: '#06b6d4', emoji: '🚲', subEmoji: '🌳', label: 'MENUNGGANG' }); },
+        melukis() { return this.sceneCard({ bg: '#fdf4ff', accent: '#d946ef', emoji: '🎨', subEmoji: '🖌️', label: 'MELUKIS' }); },
+        menyapu() { return this.sceneCard({ bg: '#f7fee7', accent: '#65a30d', emoji: '🧹', subEmoji: '🍂', label: 'MENYAPU' }); },
+        ramaRama() { return this.sceneCard({ bg: '#fdf2f8', accent: '#f43f5e', emoji: '🦋', subEmoji: '🌸', label: 'TERBANG' }); },
+        kanakKanak() { return this.sceneCard({ bg: '#fef9c3', accent: '#f59e0b', emoji: '🧒👧', subEmoji: '🎈', label: 'TAMAN' }); },
+        labahLabah() { return this.sceneCard({ bg: '#f1f5f9', accent: '#64748b', emoji: '🕷️', subEmoji: '🕸️', label: 'SARANG' }); },
+        kuraKura() { return this.sceneCard({ bg: '#dcfce7', accent: '#16a34a', emoji: '🐢', subEmoji: '🌿', label: 'PERLAHAN' }); },
+        bebola() { return this.sceneCard({ bg: '#ffedd5', accent: '#f97316', emoji: '🍢', subEmoji: '🍜', label: 'BEBOLA IKAN' }); },
+        dedaun() { return this.sceneCard({ bg: '#ecfdf5', accent: '#10b981', emoji: '🍃', subEmoji: '🍂', label: 'DEDAUN' }); },
+        layang() { return this.sceneCard({ bg: '#e0f2fe', accent: '#0284c7', emoji: '🪁', subEmoji: '☁️', label: 'ANGIN' }); },
+        bukuBanyak() { return this.sceneCard({ bg: '#ede9fe', accent: '#7c3aed', emoji: '📚', subEmoji: '📖', label: 'BANYAK BUKU' }); },
+        kacaMata() { return this.sceneCard({ bg: '#e0f2fe', accent: '#0284c7', emoji: '👓', subEmoji: '👀', label: 'MEMBACA' }); },
+        jamTangan() { return this.sceneCard({ bg: '#fef3c7', accent: '#d97706', emoji: '⌚', subEmoji: '⏰', label: 'MASA' }); },
+        papanHitam() { return this.sceneCard({ bg: '#dcfce7', accent: '#15803d', emoji: '🧑‍🏫', subEmoji: '📝', label: 'KELAS' }); },
+        begSekolah() { return this.sceneCard({ bg: '#fee2e2', accent: '#dc2626', emoji: '🎒', subEmoji: '🏫', label: 'KE SEKOLAH' }); },
+        kerusiRoda() { return this.sceneCard({ bg: '#ede9fe', accent: '#7c3aed', emoji: '🦽', subEmoji: '❤️', label: 'BANTUAN' }); },
+        keretaApi() { return this.sceneCard({ bg: '#e0e7ff', accent: '#4f46e5', emoji: '🚆', subEmoji: '🛤️', label: 'STESEN' }); },
+        kipasAngin() { return this.sceneCard({ bg: '#cffafe', accent: '#0891b2', emoji: '🌀', subEmoji: '💨', label: 'SEJUK' }); },
+        guruBesar() { return this.sceneCard({ bg: '#fef9c3', accent: '#ca8a04', emoji: '👩‍💼', subEmoji: '🏫', label: 'PEJABAT' }); },
+        anakEmas() { return this.sceneCard({ bg: '#fef9c3', accent: '#eab308', emoji: '👶', subEmoji: '💛', label: 'DISAYANGI' }); },
+        makanAngin() { return this.sceneCard({ bg: '#e0f2fe', accent: '#0ea5e9', emoji: '🏖️', subEmoji: '✈️', label: 'BERCUTI' }); },
+        otakCair() { return this.sceneCard({ bg: '#f3e8ff', accent: '#9333ea', emoji: '🧠', subEmoji: '💡', label: 'PINTAR' }); },
+        seruWah() { return this.sceneCard({ bg: '#fce7f3', accent: '#ec4899', emoji: '🤩', subEmoji: '🌺', label: 'KAGUM!' }); },
+        seruAduh() { return this.sceneCard({ bg: '#fee2e2', accent: '#ef4444', emoji: '😣', subEmoji: '🩹', label: 'SAKIT!' }); },
+        seruAmboi() { return this.sceneCard({ bg: '#ffedd5', accent: '#f97316', emoji: '😋', subEmoji: '🎂', label: 'MEMUJI!' }); },
+        seruEh() { return this.sceneCard({ bg: '#e0f2fe', accent: '#0284c7', emoji: '😮', subEmoji: '❓', label: 'TERKEJUT!' }); },
+        perintahSila() { return this.sceneCard({ bg: '#dcfce7', accent: '#16a34a', emoji: '🪑', subEmoji: '😊', label: 'JEMPUTAN' }); },
+        perintahJangan() { return this.sceneCard({ bg: '#fef2f2', accent: '#dc2626', emoji: '🚫', subEmoji: '🗑️', label: 'LARANGAN' }); },
+        perintahTolong() { return this.sceneCard({ bg: '#fef9c3', accent: '#ca8a04', emoji: '🚪', subEmoji: '🙏', label: 'PERMINTAAN' }); },
+        perintahHarap() { return this.sceneCard({ bg: '#ede9fe', accent: '#7c3aed', emoji: '⏳', subEmoji: '✨', label: 'HARAPAN' }); }
     };
 
     /* =============================================================
-       3. DATA KURIKULUM BAHASA MELAYU TAHUN 3 (6 TAHAP & MINIGAMES)
+       3. DATA KURIKULUM BAHASA MELAYU TAHUN 3 (10 PULAU / TAHAP)
        ============================================================= */
     const LEVELS = [
         {
             id: 1,
             title: 'Pulau Kata Nama',
-            topic: 'Kata Nama & Ganti Nama',
+            topic: 'Kata Nama Am, Khas & Ganti Nama',
             minigame: 'quiz',
             minigameLabel: '🖼️ Kuiz Bergambar',
             color: 'from-sky-400 to-blue-500',
             border: 'border-blue-700',
+            islandTop: '#4ade80',
+            skyBg: 'from-sky-400 via-sky-200 to-cyan-400',
             icon: '🏝️',
             timeLimit: 35,
+            cutsceneStory: 'Selamat datang ke Kembara BM Tahun 3! Pulau pertama ialah Pulau Kata Nama. Mari bantu Kiko mengenal Kata Nama Am, Khas dan Kata Ganti Nama!',
             questions: [
                 {
                     art: 'sekolah',
@@ -1091,19 +1386,46 @@
                     answer: 2,
                     hint: 'Kata Ganti Nama Diri Ketiga khas untuk raja atau sultan.',
                     note: '"Baginda" ialah Kata Ganti Nama Diri Ketiga yang khusus untuk raja atau sultan.'
+                },
+                {
+                    art: 'hospital',
+                    prompt: 'Pilih <b>Kata Nama Khas</b> yang tepat bagi tempat rawatan pesakit.',
+                    options: ['hospital besar', 'doktor', 'Hospital Kuala Lumpur', 'jururawat'],
+                    answer: 2,
+                    hint: 'Cari nama rasmi hospital yang bermula dengan huruf besar!',
+                    note: '"Hospital Kuala Lumpur" ialah Kata Nama Khas merujuk tempat khusus.'
+                },
+                {
+                    art: 'keretaProton',
+                    prompt: 'Ayah memandu kereta baharu berjenama <b>___</b>.',
+                    options: ['Proton Saga', 'kereta', 'jalan raya', 'pemandu'],
+                    answer: 0,
+                    hint: 'Jenama kereta merupakan Kata Nama Khas benda.',
+                    note: '"Proton Saga" ialah Kata Nama Khas bagi benda (jenama kereta nasional).'
+                },
+                {
+                    art: 'muridRamai',
+                    prompt: 'Murid-murid Tahun 3 berada di padang. <b>___</b> sedang bermain bola.',
+                    options: ['Dia', 'Mereka', 'Saya', 'Awak'],
+                    answer: 1,
+                    hint: 'Digunakan untuk merujuk orang yang ramai (lebih daripada seorang).',
+                    note: '"Mereka" ialah Kata Ganti Nama Diri Ketiga untuk bilangan yang ramai.'
                 }
             ]
         },
         {
             id: 2,
-            title: 'Lembah Penjodoh Bilangan',
-            topic: 'Penjodoh Bilangan',
+            title: 'Pulau Penjodoh Bilangan',
+            topic: 'Penjodoh Bilangan Tahun 3',
             minigame: 'balloon',
             minigameLabel: '🎈 Pecah Belon!',
             color: 'from-pink-400 to-rose-500',
             border: 'border-rose-700',
+            islandTop: '#f472b6',
+            skyBg: 'from-pink-400 via-rose-200 to-sky-400',
             icon: '🎈',
             timeLimit: 35,
+            cutsceneStory: 'Wah! Lihat belon berwarna-warni terbang di atas Pulau Penjodoh Bilangan! Mari bantu Kiko memecahkan belon jawapan yang tepat!',
             questions: [
                 {
                     art: 'rambutan',
@@ -1118,7 +1440,7 @@
                     prompt: 'Kakak memetik <b>___</b> bunga raya di halaman rumah.',
                     options: ['sebuah', 'sekuntum', 'seekor', 'sekeping'],
                     answer: 1,
-                    hint: 'Penjodoh bilangan istimewa untuk sekeping bunga yang mekar!',
+                    hint: 'Penjodoh bilangan istimewa untuk bunga yang mekar!',
                     note: '"Sekuntum" ialah penjodoh bilangan yang tepat untuk bunga.'
                 },
                 {
@@ -1144,19 +1466,46 @@
                     answer: 0,
                     hint: 'Penjodoh bilangan untuk surat ialah se...',
                     note: '"Sepucuk" digunakan untuk surat dan senjata api.'
+                },
+                {
+                    art: 'pisau',
+                    prompt: 'Ibu memotong buah tembikai menggunakan <b>___</b> pisau yang tajam.',
+                    options: ['sebatang', 'sebilah', 'sekeping', 'sebiji'],
+                    answer: 1,
+                    hint: 'Digunakan untuk benda yang tajam dan runcing seperti pisau dan gunting.',
+                    note: '"Sebilah" digunakan untuk benda tajam seperti pisau, parang, keris dan gunting.'
+                },
+                {
+                    art: 'baju',
+                    prompt: 'Adik memakai <b>___</b> baju kemeja yang bersih ke sekolah.',
+                    options: ['sehelai', 'sebuah', 'sebentuk', 'seutas'],
+                    answer: 0,
+                    hint: 'Digunakan untuk benda nipis dan lembut seperti kain, kertas dan baju.',
+                    note: '"Sehelai" digunakan untuk pakaian, kain, daun dan kertas.'
+                },
+                {
+                    art: 'bukuTeks',
+                    prompt: 'Hafiz meminjam <b>___</b> buku cerita dari perpustakaan sekolah.',
+                    options: ['seekor', 'seketul', 'sebuah', 'sepasang'],
+                    answer: 2,
+                    hint: 'Digunakan untuk benda berbentuk umum seperti buku, kereta dan rumah.',
+                    note: '"Sebuah" ialah penjodoh bilangan yang tepat untuk buku, rumah, kerusi dan kenderaan.'
                 }
             ]
         },
         {
             id: 3,
-            title: 'Hutan Kata Kerja',
+            title: 'Pulau Kata Kerja',
             topic: 'Kata Kerja & Membina Ayat',
             minigame: 'scramble',
             minigameLabel: '🧩 Susun Ayat!',
             color: 'from-emerald-400 to-green-600',
             border: 'border-green-800',
+            islandTop: '#22c55e',
+            skyBg: 'from-emerald-400 via-teal-200 to-sky-400',
             icon: '🌳',
             timeLimit: 40,
+            cutsceneStory: 'Kita sudah menghampiri Pulau Kata Kerja yang hijau dan segar! Di sini kita akan menyusun perkataan menjadi ayat yang lengkap dan betul!',
             questions: [
                 {
                     art: 'menyiram',
@@ -1192,19 +1541,43 @@
                     words: ['Faris', 'menendang', 'bola', 'sepak'],
                     hint: 'Mulakan dengan "Faris menendang...".',
                     note: 'Ayat lengkap: "Faris menendang bola sepak." Kata kerja: menendang.'
+                },
+                {
+                    art: 'berbasikal',
+                    prompt: 'Susun ayat aktiviti riadah pada waktu petang ini!',
+                    words: ['Amin', 'menunggang', 'basikal', 'biru'],
+                    hint: 'Mulakan dengan "Amin", kemudian "menunggang".',
+                    note: 'Ayat lengkap: "Amin menunggang basikal biru." Kata kerja: menunggang.'
+                },
+                {
+                    art: 'melukis',
+                    prompt: 'Lihat peralatan lukisan ini dan bina ayatnya!',
+                    words: ['Mei', 'melukis', 'gambar', 'kucing'],
+                    hint: 'Mulakan dengan "Mei melukis...".',
+                    note: 'Ayat lengkap: "Mei melukis gambar kucing." Kata kerja: melukis.'
+                },
+                {
+                    art: 'menyapu',
+                    prompt: 'Bina ayat amalan menjaga kebersihan halaman rumah!',
+                    words: ['Kakak', 'menyapu', 'daun', 'kering'],
+                    hint: 'Mulakan dengan "Kakak", diikuti kata kerja "menyapu".',
+                    note: 'Ayat lengkap: "Kakak menyapu daun kering." Menjaga kebersihan amat penting!'
                 }
             ]
         },
         {
             id: 4,
-            title: 'Taman Adjektif & Sendi',
-            topic: 'Kata Adjektif & Kata Sendi',
+            title: 'Pulau Adjektif & Sendi',
+            topic: 'Kata Adjektif & Kata Sendi Nama',
             minigame: 'memory',
             minigameLabel: '🃏 Padanan Kad!',
             color: 'from-amber-400 to-orange-500',
             border: 'border-orange-700',
+            islandTop: '#fbbf24',
+            skyBg: 'from-amber-300 via-yellow-100 to-sky-400',
             icon: '🌻',
             timeLimit: 55,
+            cutsceneStory: 'Harumnya bunga matahari di Pulau Adjektif & Sendi! Jom uji daya ingatan dengan memadankan 4 pusingan kad memori ajaib!',
             rounds: [
                 {
                     title: 'Pusingan 1: Padankan Gambar dengan Kata Adjektif!',
@@ -1216,26 +1589,279 @@
                     ]
                 },
                 {
-                    title: 'Pusingan 2: Kata Adjektif & Kata Sendi Nama!',
+                    title: 'Pusingan 2: Kata Adjektif Rasa & Kelajuan!',
                     pairs: [
                         { id: 'manis', icon: '🎂', label: 'Kek', word: 'Manis' },
+                        { id: 'masam', icon: '🍋', label: 'Limau', word: 'Masam' },
+                        { id: 'pantas', icon: '🚀', label: 'Roket', word: 'Pantas' },
+                        { id: 'wangi', icon: '🌹', label: 'Ros', word: 'Wangi' }
+                    ]
+                },
+                {
+                    title: 'Pusingan 3: Kata Adjektif Saiz & Bentuk!',
+                    pairs: [
+                        { id: 'besar', icon: '🐘', label: 'Gajah', word: 'Besar' },
+                        { id: 'kecil', icon: '🐜', label: 'Semut', word: 'Kecil' },
+                        { id: 'panjang', icon: '📏', label: 'Pembaris', word: 'Panjang' },
+                        { id: 'tajam', icon: '✏️', label: 'Pensel', word: 'Tajam' }
+                    ]
+                },
+                {
+                    title: 'Pusingan 4: Kata Sendi Nama (di, ke, dari, pada)!',
+                    pairs: [
                         { id: 'ke', icon: '➡️🏫', label: 'Arah', word: 'ke sekolah' },
                         { id: 'di', icon: '🐱📦', label: 'Tempat', word: 'di atas' },
-                        { id: 'pantas', icon: '🚀', label: 'Roket', word: 'Pantas' }
+                        { id: 'pada', icon: '🌅⏰', label: 'Waktu', word: 'pada pagi' },
+                        { id: 'dari', icon: '🏡⬅️', label: 'Asal', word: 'dari kampung' }
                     ]
                 }
             ]
         },
         {
             id: 5,
-            title: 'Istana Simpulan Bahasa',
+            title: 'Pulau Kata Ganda',
+            topic: 'Kata Ganda Penuh & Separa',
+            minigame: 'balloon',
+            minigameLabel: '🎈 Belon Berganda!',
+            color: 'from-fuchsia-400 to-pink-600',
+            border: 'border-pink-800',
+            islandTop: '#e879f9',
+            skyBg: 'from-fuchsia-400 via-pink-200 to-sky-400',
+            icon: '🦋',
+            timeLimit: 35,
+            cutsceneStory: 'Cantiknya rama-rama di Pulau Kata Ganda! Di pulau ini semuanya berganda-ganda! Jom pecahkan belon Kata Ganda yang tepat!',
+            questions: [
+                {
+                    art: 'ramaRama',
+                    prompt: 'Seekor <b>___</b> yang cantik sedang hinggap di atas bunga.',
+                    options: ['rama-rama', 'kura-kura', 'labah-labah', 'obor-obor'],
+                    answer: 0,
+                    hint: 'Serangga bersayap berwarna-warni yang suka menghisap madu bunga.',
+                    note: '"rama-rama" ialah Kata Ganda Penuh yang bermaksud serangga bersayap cantik.'
+                },
+                {
+                    art: 'kanakKanak',
+                    prompt: 'Ramai <b>___</b> sedang bermain dengan gembira di taman permainan.',
+                    options: ['orang-orang', 'kanak-kanak', 'laki-laki', 'guru-guru'],
+                    answer: 1,
+                    hint: 'Merujuk budak-budak kecil yang bermain di taman.',
+                    note: '"kanak-kanak" ialah Kata Ganda Penuh yang merujuk golongan budak-budak.'
+                },
+                {
+                    art: 'labahLabah',
+                    prompt: '<b>___</b> itu sedang menganyam sarangnya di sudut dinding.',
+                    options: ['kupu-kupu', 'anai-anai', 'labah-labah', 'kunang-kunang'],
+                    answer: 2,
+                    hint: 'Haiwan berkaki lapan yang membuat sarang bersawang.',
+                    note: '"labah-labah" ialah haiwan kecil berkaki lapan yang membuat sarang daripada sutera.'
+                },
+                {
+                    art: 'kuraKura',
+                    prompt: '<b>___</b> berjalan perlahan-lahan menuju ke tepi sungai.',
+                    options: ['kura-kura', 'kuda-kuda', 'tupai-tupai', 'ikan-ikan'],
+                    answer: 0,
+                    hint: 'Haiwan bercengkerang keras di belakang badannya.',
+                    note: '"kura-kura" ialah Kata Ganda Penuh bagi haiwan bercengkerang keras.'
+                },
+                {
+                    art: 'bebola',
+                    prompt: 'Ibu memasak sup sayur bersama <b>___</b> ikan yang enak.',
+                    options: ['kekuda', 'bebola', 'jejari', 'sesiku'],
+                    answer: 1,
+                    hint: 'Kata Ganda Separa daripada perkataan "bola-bola".',
+                    note: '"bebola" ialah Kata Ganda Separa yang terbentuk daripada "bola-bola".'
+                },
+                {
+                    art: 'dedaun',
+                    prompt: '<b>___</b> kering gugur ditiup angin di halaman rumah.',
+                    options: ['pepohon', 'lelangit', 'dedaun', 'rerumput'],
+                    answer: 2,
+                    hint: 'Kata Ganda Separa daripada perkataan "daun-daun".',
+                    note: '"dedaun" ialah Kata Ganda Separa yang membawa maksud pelbagai jenis daun.'
+                },
+                {
+                    art: 'layang',
+                    prompt: 'Abang bermain <b>___</b> di padang ketika angin bertiup kencang.',
+                    options: ['guli-guli', 'baling-baling', 'pusing-pusing', 'layang-layang'],
+                    answer: 3,
+                    hint: 'Permainan tradisional yang diterbangkan tinggi menggunakan tali.',
+                    note: '"layang-layang" ialah Kata Ganda Penuh bagi permainan yang diterbangkan di udara.'
+                },
+                {
+                    art: 'bukuBanyak',
+                    prompt: 'Hana menyusun <b>___</b> di atas rak dengan kemas.',
+                    options: ['buku-buku', 'meja-meja', 'kerusi-kerusi', 'pintu-pintu'],
+                    answer: 0,
+                    hint: 'Menunjukkan bilangan buku yang banyak.',
+                    note: '"buku-buku" ialah Kata Ganda Penuh yang bermaksud banyak buku.'
+                }
+            ]
+        },
+        {
+            id: 6,
+            title: 'Pulau Kata Majmuk',
+            topic: 'Kata Majmuk Tahun 3',
+            minigame: 'quiz',
+            minigameLabel: '🖼️ Kuiz Kata Majmuk',
+            color: 'from-indigo-400 to-blue-600',
+            border: 'border-indigo-800',
+            islandTop: '#818cf8',
+            skyBg: 'from-indigo-400 via-sky-200 to-cyan-400',
+            icon: '🧩',
+            timeLimit: 35,
+            cutsceneStory: 'Aha! Kita tiba di Pulau Kata Majmuk! Apabila dua kata dasar digabungkan, lahirlah makna baharu! Jom jawab kuiz bergambar ini!',
+            questions: [
+                {
+                    art: 'kacaMata',
+                    prompt: 'Datuk memakai <b>___</b> semasa membaca surat khabar.',
+                    options: ['kaca mata', 'mata hari', 'air mata', 'anak mata'],
+                    answer: 0,
+                    hint: 'Alat berkanta yang dipakai di mata untuk melihat lebih jelas.',
+                    note: '"kaca mata" ialah Kata Majmuk yang dieja terpisah (kaca + mata).'
+                },
+                {
+                    art: 'jamTangan',
+                    prompt: 'Ayah menghadiahkan seutas <b>___</b> baharu kepada abang.',
+                    options: ['jam loceng', 'jam tangan', 'sapu tangan', 'beg tangan'],
+                    answer: 1,
+                    hint: 'Alat penunjuk waktu yang dipakai di pergelangan tangan.',
+                    note: '"jam tangan" ialah Kata Majmuk daripada kata "jam" dan "tangan".'
+                },
+                {
+                    art: 'papanHitam',
+                    prompt: 'Cikgu menulis nota tatabahasa di atas <b>___</b>.',
+                    options: ['papan kekunci', 'papan catur', 'papan hitam', 'papan tanda'],
+                    answer: 2,
+                    hint: 'Papan besar di hadapan kelas untuk guru menulis.',
+                    note: '"papan hitam" ialah Kata Majmuk merujuk papan tulis di bilik darjah.'
+                },
+                {
+                    art: 'begSekolah',
+                    prompt: 'Zaki menggalas <b>___</b> yang penuh dengan buku latihan.',
+                    options: ['beg duit', 'beg plastik', 'beg tangan', 'beg sekolah'],
+                    answer: 3,
+                    hint: 'Beg yang digalas oleh murid untuk membawa buku ke sekolah.',
+                    note: '"beg sekolah" ialah Kata Majmuk yang merujuk beg khas untuk murid sekolah.'
+                },
+                {
+                    art: 'kerusiRoda',
+                    prompt: 'Jururawat menolak <b>___</b> pesakit dengan berhati-hati.',
+                    options: ['kerusi roda', 'kerusi malas', 'kerusi kayu', 'meja makan'],
+                    answer: 0,
+                    hint: 'Kerusi beroda untuk membantu orang yang sukar berjalan.',
+                    note: '"kerusi roda" ialah Kata Majmuk yang dieja secara terpisah.'
+                },
+                {
+                    art: 'keretaApi',
+                    prompt: 'Kami menaiki <b>___</b> dari stesen Kuala Lumpur ke Ipoh.',
+                    options: ['kereta sorong', 'kereta api', 'kapal terbang', 'lampu isyarat'],
+                    answer: 1,
+                    hint: 'Kenderaan panjang yang bergerak di atas landasan besi.',
+                    note: '"kereta api" ialah Kata Majmuk bagi pengangkutan rel darat.'
+                },
+                {
+                    art: 'kipasAngin',
+                    prompt: 'Tolong pasang <b>___</b> kerana ruang tamu ini berasa panas.',
+                    options: ['lampu suluh', 'peti sejuk', 'kipas angin', 'mesin basuh'],
+                    answer: 2,
+                    hint: 'Alat elektrik berpusing yang menghasilkan angin sejuk.',
+                    note: '"kipas angin" ialah Kata Majmuk daripada kata "kipas" dan "angin".'
+                },
+                {
+                    art: 'guruBesar',
+                    prompt: '<b>___</b> menyampaikan hadiah kepada pemenang pertandingan bercerita.',
+                    options: ['Guru Besar', 'Ketua Kelas', 'Doktor Gigi', 'Posmen Surat'],
+                    answer: 0,
+                    hint: 'Ketua pentadbir utama di sebuah sekolah rendah.',
+                    note: '"Guru Besar" ialah Kata Majmuk bagi ketua pentadbir sekolah rendah.'
+                }
+            ]
+        },
+        {
+            id: 7,
+            title: 'Pulau Imbuhan Ajaib',
+            topic: 'Imbuhan Awalan meN-, beR-, teR-, peN-',
+            minigame: 'catcher',
+            minigameLabel: '⭐ Tangkap Imbuhan!',
+            color: 'from-cyan-400 to-teal-600',
+            border: 'border-teal-800',
+            islandTop: '#2dd4bf',
+            skyBg: 'from-indigo-500 via-sky-300 to-teal-400',
+            icon: '✨',
+            timeLimit: 45,
+            cutsceneStory: 'Langit di Pulau Imbuhan Ajaib penuh bintang berkilauan! Gerakkan bakul Kiko untuk menangkap bintang kata berimbuhan yang betul!',
+            questions: [
+                {
+                    prompt: 'Aina sedang <b>___</b> sepucuk surat kepada neneknya.',
+                    correct: 'menulis',
+                    wrongs: ['ditulis', 'penulis'],
+                    hint: 'Kata dasar "tulis" + imbuhan meN- untuk perbuatan aktif.',
+                    note: '"menulis" terbentuk daripada imbuhan meN- + tulis (huruf t digugurkan).'
+                },
+                {
+                    prompt: 'Adam <b>___</b> dengan pantas dalam acara lumba lari.',
+                    correct: 'berlari',
+                    wrongs: ['pelari', 'terlari'],
+                    hint: 'Kata dasar "lari" + imbuhan beR-.',
+                    note: '"berlari" ialah kata kerja tak transitif berimbuhan awalan beR-.'
+                },
+                {
+                    prompt: 'Adik <b>___</b> kerana lantai bilik air itu sangat licin.',
+                    correct: 'terjatuh',
+                    wrongs: ['menjatuh', 'berjatuh'],
+                    hint: 'Imbuhan teR- menunjukkan perbuatan tidak sengaja!',
+                    note: 'Imbuhan awalan "teR-" dalam "terjatuh" menunjukkan perbuatan berlaku secara tidak sengaja.'
+                },
+                {
+                    prompt: 'Ibu menggunakan sebatang <b>___</b> untuk membersihkan lantai.',
+                    correct: 'penyapu',
+                    wrongs: ['menyapu', 'bersapu'],
+                    hint: 'Imbuhan peN- membentuk Kata Nama alat daripada "sapu".',
+                    note: '"penyapu" ialah Kata Nama berimbuhan peN- + sapu yang bermaksud alat untuk menyapu.'
+                },
+                {
+                    prompt: 'Kita mestilah sentiasa <b>___</b> rakan yang dalam kesusahan.',
+                    correct: 'membantu',
+                    wrongs: ['dibantu', 'pembantu'],
+                    hint: 'Kata dasar "bantu" + imbuhan meN- menjadi mem-.',
+                    note: '"membantu" terbentuk daripada imbuhan mem- + bantu.'
+                },
+                {
+                    prompt: 'Kanak-kanak itu suka <b>___</b> layang-layang di tepi pantai.',
+                    correct: 'bermain',
+                    wrongs: ['pemain', 'termain'],
+                    hint: 'Kata dasar "main" + imbuhan beR-.',
+                    note: '"bermain" ialah kata kerja berimbuhan awalan beR-.'
+                },
+                {
+                    prompt: 'Cikgu <b>___</b> manis melihat kejayaan murid-muridnya.',
+                    correct: 'tersenyum',
+                    wrongs: ['menyum', 'pesenyum'],
+                    hint: 'Kata dasar "senyum" + imbuhan teR-.',
+                    note: '"tersenyum" ialah kata kerja berimbuhan awalan teR-.'
+                },
+                {
+                    prompt: 'Abang bercita-cita mahu menjadi seorang <b>___</b> terkenal.',
+                    correct: 'pelukis',
+                    wrongs: ['melukis', 'berlukis'],
+                    hint: 'Imbuhan pe- merujuk orang yang melakukan kerja melukis.',
+                    note: '"pelukis" ialah Kata Nama berimbuhan awalan pe- yang bermaksud orang yang melukis.'
+                }
+            ]
+        },
+        {
+            id: 8,
+            title: 'Pulau Simpulan Bahasa',
             topic: 'Simpulan Bahasa Tahun 3',
             minigame: 'quiz',
             minigameLabel: '🏰 Teka Rajah Ajaib',
             color: 'from-violet-400 to-purple-600',
             border: 'border-purple-800',
+            islandTop: '#a78bfa',
+            skyBg: 'from-violet-500 via-purple-300 to-pink-300',
             icon: '🏰',
             timeLimit: 35,
+            cutsceneStory: 'Megahnya Istana di Pulau Simpulan Bahasa! Lihat gambar rajah ajaib di istana ini dan teka maksud simpulan bahasanya!',
             questions: [
                 {
                     art: 'ulatBuku',
@@ -1276,19 +1902,118 @@
                     answer: 1,
                     hint: 'Lihat gambar hati besar yang tersenyum gembira!',
                     note: '"Besar Hati" bermaksud berasa sangat gembira, bangga atau terharu.'
+                },
+                {
+                    art: 'anakEmas',
+                    prompt: 'Adik bongsu itu menjadi <b>___</b> ibu dan ayah kerana sifatnya yang manja.',
+                    options: ['Anak Yatim', 'Anak Angkat', 'Anak Emas', 'Anak Buah'],
+                    answer: 2,
+                    hint: 'Anak yang paling disayangi dalam keluarga!',
+                    note: '"Anak Emas" bermaksud anak atau orang yang paling disayangi.'
+                },
+                {
+                    art: 'makanAngin',
+                    prompt: 'Pada cuti sekolah, keluarga kami pergi <b>___</b> ke Pulau Langkawi.',
+                    options: ['Makan Angin', 'Makan Hati', 'Langkah Kanan', 'Curi Tulang'],
+                    answer: 0,
+                    hint: 'Simpulan bahasa yang bermaksud bersiar-siar atau melancong!',
+                    note: '"Makan Angin" bermaksud melancong atau bersiar-siar untuk berehat.'
+                },
+                {
+                    art: 'otakCair',
+                    prompt: 'Danish mudah memahami semua pelajaran kerana dia seorang yang <b>___</b>.',
+                    options: ['Otak Udang', 'Otak Cair', 'Panjang Tangan', 'Telinga Kuali'],
+                    answer: 1,
+                    hint: 'Simpulan bahasa untuk orang yang sangat cerdik dan pintar!',
+                    note: '"Otak Cair" bermaksud orang yang sangat pandai, cerdas dan cepat belajar.'
                 }
             ]
         },
         {
-            id: 6,
+            id: 9,
+            title: 'Pulau Seru & Perintah',
+            topic: 'Kata Seru & Kata Perintah',
+            minigame: 'scramble',
+            minigameLabel: '🧩 Susun Ayat Seru!',
+            color: 'from-rose-400 to-orange-500',
+            border: 'border-rose-700',
+            islandTop: '#fb7185',
+            skyBg: 'from-orange-400 via-amber-200 to-rose-300',
+            icon: '📣',
+            timeLimit: 40,
+            cutsceneStory: 'Wah! Hebatnya kita sudah sampai ke Pulau 9! Di Pulau Seru & Perintah, mari kita susun ayat seruan dan ayat perintah yang sopan!',
+            questions: [
+                {
+                    art: 'seruWah',
+                    prompt: 'Susun ayat seruan rasa kagum ini dengan betul!',
+                    words: ['Wah,', 'cantiknya', 'bunga', 'ini!'],
+                    hint: 'Kata seru "Wah," sentiasa berada di permulaan ayat!',
+                    note: '"Wah," digunakan untuk menyatakan perasaan hairan atau kagum. Diakhiri tanda seru (!).'
+                },
+                {
+                    art: 'seruAduh',
+                    prompt: 'Susun ayat seruan apabila berasa sakit ini!',
+                    words: ['Aduh,', 'sakitnya', 'kaki', 'saya!'],
+                    hint: 'Mulakan dengan kata seru "Aduh,". ',
+                    note: '"Aduh," digunakan untuk menyatakan perasaan sakit atau terkejut.'
+                },
+                {
+                    art: 'seruAmboi',
+                    prompt: 'Susun ayat seruan memuji masakan ibu ini!',
+                    words: ['Amboi,', 'sedapnya', 'kek', 'ibu!'],
+                    hint: 'Mulakan dengan kata seru "Amboi,". ',
+                    note: '"Amboi," digunakan untuk menyatakan rasa kagum atau memuji sesuatu.'
+                },
+                {
+                    art: 'seruEh',
+                    prompt: 'Susun ayat seruan terkejut bertemu rakan ini!',
+                    words: ['Eh,', 'bila', 'kamu', 'sampai?'],
+                    hint: 'Mulakan dengan kata seru "Eh,". ',
+                    note: '"Eh," digunakan untuk menyatakan perasaan hairan atau terkejut.'
+                },
+                {
+                    art: 'perintahSila',
+                    prompt: 'Susun ayat perintah silaan yang sopan ini!',
+                    words: ['Sila', 'duduk', 'di', 'sini.'],
+                    hint: 'Kata perintah "Sila" digunakan untuk menjemput secara sopan.',
+                    note: '"Sila" ialah Kata Perintah jenis silaan untuk menjemput tetamu.'
+                },
+                {
+                    art: 'perintahJangan',
+                    prompt: 'Susun ayat perintah larangan menjaga kebersihan ini!',
+                    words: ['Jangan', 'buang', 'sampah', 'merata-rata.'],
+                    hint: 'Mulakan dengan kata larangan "Jangan".',
+                    note: '"Jangan" ialah Kata Perintah jenis larangan supaya tidak melakukan sesuatu.'
+                },
+                {
+                    art: 'perintahTolong',
+                    prompt: 'Susun ayat perintah permintaan yang berbudi bahasa!',
+                    words: ['Tolong', 'tutup', 'pintu', 'itu.'],
+                    hint: 'Mulakan dengan kata permintaan "Tolong".',
+                    note: '"Tolong" ialah Kata Perintah jenis permintaan untuk meminta bantuan.'
+                },
+                {
+                    art: 'perintahHarap',
+                    prompt: 'Susun ayat perintah harapan ini dengan tepat!',
+                    words: ['Harap', 'kamu', 'bersabar', 'ya.'],
+                    hint: 'Mulakan dengan "Harap".',
+                    note: '"Harap" ialah Kata Perintah permintaan untuk menyatakan harapan secara halus.'
+                }
+            ]
+        },
+        {
+            id: 10,
             title: 'Kota Juara BM',
-            topic: 'Kata Hubung & Kata Tanya',
+            topic: 'Kata Hubung & Kata Tanya (Peringkat Akhir)',
             minigame: 'catcher',
-            minigameLabel: '⭐ Tangkap Bintang!',
-            color: 'from-teal-400 to-cyan-600',
-            border: 'border-cyan-800',
+            minigameLabel: '👑 Tangkap Bintang Juara!',
+            color: 'from-amber-400 via-yellow-500 to-orange-500',
+            border: 'border-amber-700',
+            islandTop: '#facc15',
+            skyBg: 'from-amber-400 via-yellow-200 to-sky-400',
             icon: '👑',
             timeLimit: 45,
+            cutsceneStory: 'TAHNIAH! Kita sudah tiba di pulau terakhir — KOTA JUARA BM! Tangkap semua bintang Kata Hubung & Kata Tanya untuk bergelar Tokoh BM Tahun 3!',
             questions: [
                 {
                     prompt: 'Ali suka makan buah epal <b>___</b> oren.',
@@ -1324,6 +2049,27 @@
                     wrongs: ['Apakah', 'Bilakah'],
                     hint: 'Kata Tanya yang digunakan untuk menanyakan tempat.',
                     note: '"Di manakah" digunakan untuk menanyakan lokasi atau tempat.'
+                },
+                {
+                    prompt: 'Kamu mahu minum air milo <b>___</b> jus oren?',
+                    correct: 'atau',
+                    wrongs: ['kerana', 'sambil'],
+                    hint: 'Kata hubung untuk menunjukkan pilihan antara dua benda.',
+                    note: '"atau" ialah Kata Hubung yang digunakan untuk menunjukkan pilihan.'
+                },
+                {
+                    prompt: '<b>___</b> hari sukan sekolah kita akan diadakan?',
+                    correct: 'Bilakah',
+                    wrongs: ['Siapakah', 'Mengapakah'],
+                    hint: 'Kata Tanya untuk menanyakan masa atau tarikh.',
+                    note: '"Bilakah" digunakan untuk menanyakan waktu, masa atau hari.'
+                },
+                {
+                    prompt: 'Ibu memasak di dapur <b>___</b> mendengar radio.',
+                    correct: 'sambil',
+                    wrongs: ['tetapi', 'atau'],
+                    hint: 'Menunjukkan dua perbuatan yang dilakukan serentak pada masa yang sama.',
+                    note: '"sambil" ialah Kata Hubung untuk dua perbuatan yang berlaku serentak.'
                 }
             ]
         }
@@ -1340,37 +2086,47 @@
     ];
 
     const BADGES = [
-        { id: 'b1', name: 'Bintang Kata Nama', icon: '🏝️', desc: 'Tamatkan Tahap 1', check: s => (s.stars[1] || 0) >= 1 },
-        { id: 'b2', name: 'Raja Belon', icon: '🎈', desc: 'Tamatkan Tahap 2', check: s => (s.stars[2] || 0) >= 1 },
-        { id: 'b3', name: 'Arkitek Ayat', icon: '🧩', desc: 'Tamatkan Tahap 3', check: s => (s.stars[3] || 0) >= 1 },
-        { id: 'b4', name: 'Pakar Memori', icon: '🃏', desc: 'Tamatkan Tahap 4', check: s => (s.stars[4] || 0) >= 1 },
-        { id: 'b5', name: 'Pendekar Peribahasa', icon: '🏰', desc: 'Tamatkan Tahap 5', check: s => (s.stars[5] || 0) >= 1 },
-        { id: 'b6', name: 'Juara Tangkap Bintang', icon: '⭐', desc: 'Tamatkan Tahap 6', check: s => (s.stars[6] || 0) >= 1 },
-        { id: 'b7', name: 'Kombo Berapi', icon: '🔥', desc: 'Capai Kombo x3', check: s => s.bestCombo >= 3 },
-        { id: 'b8', name: 'Tokoh BM Tahun 3', icon: '👑', desc: 'Kumpul 12+ Bintang', check: s => Object.values(s.stars).reduce((a, b) => a + b, 0) >= 12 }
+        { id: 'b1', name: 'Bintang Kata Nama', icon: '🏝️', desc: 'Tamatkan Pulau 1', check: s => (s.stars[1] || 0) >= 1 },
+        { id: 'b2', name: 'Raja Belon', icon: '🎈', desc: 'Tamatkan Pulau 2', check: s => (s.stars[2] || 0) >= 1 },
+        { id: 'b3', name: 'Arkitek Ayat', icon: '🌳', desc: 'Tamatkan Pulau 3', check: s => (s.stars[3] || 0) >= 1 },
+        { id: 'b4', name: 'Pakar Memori', icon: '🌻', desc: 'Tamatkan Pulau 4', check: s => (s.stars[4] || 0) >= 1 },
+        { id: 'b5', name: 'Juara Kata Ganda', icon: '🦋', desc: 'Tamatkan Pulau 5', check: s => (s.stars[5] || 0) >= 1 },
+        { id: 'b6', name: 'Master Kata Majmuk', icon: '🧩', desc: 'Tamatkan Pulau 6', check: s => (s.stars[6] || 0) >= 1 },
+        { id: 'b7', name: 'Ahli Imbuhan', icon: '✨', desc: 'Tamatkan Pulau 7', check: s => (s.stars[7] || 0) >= 1 },
+        { id: 'b8', name: 'Pendekar Peribahasa', icon: '🏰', desc: 'Tamatkan Pulau 8', check: s => (s.stars[8] || 0) >= 1 },
+        { id: 'b9', name: 'Bintang Seru & Sopan', icon: '📣', desc: 'Tamatkan Pulau 9', check: s => (s.stars[9] || 0) >= 1 },
+        { id: 'b10', name: 'Penakluk Kota Juara', icon: '👑', desc: 'Tamatkan Pulau 10', check: s => (s.stars[10] || 0) >= 1 },
+        { id: 'b11', name: 'Kombo Berapi', icon: '🔥', desc: 'Capai Kombo x4', check: s => s.bestCombo >= 4 },
+        { id: 'b12', name: 'Tokoh BM Tahun 3', icon: '🏆', desc: 'Kumpul 20+ Bintang', check: s => Object.values(s.stars).reduce((a, b) => a + b, 0) >= 20 }
     ];
 
     /* =============================================================
        5. PENGURUSAN KEADAAN & SIMPANAN (LOCALSTORAGE)
        ============================================================= */
-    const STORAGE_KEY = 'kembara_bm_tahun3_v1';
+    const STORAGE_KEY = 'kembara_bm_tahun3_v2';
 
     const DefaultState = () => ({
         coins: 120,
         totalScore: 0,
         bestCombo: 0,
+        currentIsland: 1,
+        unlockedLevel: 1,
         stars: {}, // { levelId: 1..3 }
-        powerups: { fifty: 3, freeze: 3, double: 3, hint: 3 }
+        powerups: { fifty: 4, freeze: 4, double: 4, hint: 4 }
     });
 
     let State = DefaultState();
 
     function loadState() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('kembara_bm_tahun3_v1');
             if (raw) {
                 const parsed = JSON.parse(raw);
                 State = { ...DefaultState(), ...parsed, powerups: { ...DefaultState().powerups, ...(parsed.powerups || {}) } };
+                // Pastikan tahap terbuka sepadan dengan bintang yang telah dikumpul
+                const maxCleared = Object.keys(State.stars).reduce((m, k) => (State.stars[k] >= 1 ? Math.max(m, Number(k)) : m), 0);
+                State.unlockedLevel = Math.min(LEVELS.length, Math.max(State.unlockedLevel || 1, maxCleared + 1));
+                State.currentIsland = Math.min(State.unlockedLevel, Math.max(1, State.currentIsland || 1));
             }
         } catch (e) {
             State = DefaultState();
@@ -1387,28 +2143,36 @@
        6. KESAN VISUAL (KONFETI & SKOR TERAPUNG)
        ============================================================= */
     const FX = {
-        confetti(count = 28) {
+        confetti(count = 24) {
             const layer = document.getElementById('fx-layer');
-            const colors = ['#f43f5e', '#facc15', '#34d399', '#38bdf8', '#a78bfa', '#fb923c'];
+            if (!layer) return;
+            const colors = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#a855f7', '#fb923c'];
             for (let i = 0; i < count; i++) {
-                const el = document.createElement('div');
-                el.className = 'confetti-piece';
-                el.style.background = colors[i % colors.length];
-                el.style.left = (15 + Math.random() * 70) + '%';
-                el.style.top = (10 + Math.random() * 25) + '%';
-                const dx = (Math.random() - 0.5) * 180;
-                const dy = 180 + Math.random() * 240;
-                const rot = Math.random() * 720;
-                el.animate([
-                    { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
-                    { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 }
-                ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' });
-                layer.appendChild(el);
-                setTimeout(() => el.remove(), 1600);
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.left = (15 + Math.random() * 70) + '%';
+                piece.style.top = (25 + Math.random() * 20) + '%';
+                layer.appendChild(piece);
+
+                const dx = (Math.random() - 0.5) * 220;
+                const dy = -60 - Math.random() * 140;
+                const fall = 260 + Math.random() * 200;
+                const rot = (Math.random() - 0.5) * 720;
+
+                piece.animate([
+                    { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(${dx * 0.5}px, ${dy}px) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.4 },
+                    { transform: `translate(${dx}px, ${fall}px) rotate(${rot}deg)`, opacity: 0 }
+                ], {
+                    duration: 850 + Math.random() * 450,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                }).onfinish = () => piece.remove();
             }
         },
         floatText(text, colorClass = 'text-emerald-500') {
             const layer = document.getElementById('fx-layer');
+            if (!layer) return;
             const el = document.createElement('div');
             el.className = `floating-score text-2xl ${colorClass}`;
             el.style.left = '50%';
@@ -1421,13 +2185,101 @@
     };
 
     /* =============================================================
-       7. PENGEMUDI APLIKASI & ANTARA MUKA (NAVIGASI & DIALOG)
+       7. PENGEMUDI APLIKASI, PETA PULAU-KE-PULAU & CUTSCENE
        ============================================================= */
+    // Koordinat S-curve bagi 10 pulau atas peta lautan (x dalam %, y dalam px)
+    const ISLAND_COORDS = [
+        { x: 27, y: 95 },   // Pulau 1
+        { x: 73, y: 240 },  // Pulau 2
+        { x: 28, y: 390 },  // Pulau 3
+        { x: 72, y: 540 },  // Pulau 4
+        { x: 27, y: 690 },  // Pulau 5
+        { x: 73, y: 840 },  // Pulau 6
+        { x: 28, y: 990 },  // Pulau 7
+        { x: 72, y: 1140 }, // Pulau 8
+        { x: 30, y: 1290 }, // Pulau 9
+        { x: 64, y: 1445 }  // Pulau 10 (Kota Juara!)
+    ];
+
+    const Cutscene = {
+        targetLevelId: 1,
+        autoTimer: null,
+
+        play(fromId, toId) {
+            const toLvl = LEVELS.find(l => l.id === toId) || LEVELS[0];
+            const fromLvl = LEVELS.find(l => l.id === fromId) || toLvl;
+            this.targetLevelId = toLvl.id;
+
+            Game.stopAllLoops();
+            ['home', 'map', 'game', 'result', 'shop', 'badges'].forEach(id =>
+                document.getElementById('screen-' + id).classList.add('hidden')
+            );
+            const screen = document.getElementById('screen-cutscene');
+            screen.className = `flex-1 flex flex-col justify-between relative overflow-hidden bg-gradient-to-b ${toLvl.skyBg || 'from-sky-400 via-sky-200 to-cyan-500'}`;
+
+            // Kemas kini maklumat cutscene
+            document.getElementById('cs-route-pill').innerHTML = `<span>⛵</span> <span>${fromId !== toId ? `Pulau ${fromId} ➡️ Pulau ${toId}` : `Menuju Pulau ${toId}`}</span>`;
+            document.getElementById('cs-stage-badge').textContent = `TAHAP ${toLvl.id} / ${LEVELS.length}`;
+            document.getElementById('cs-minigame-badge').textContent = toLvl.minigameLabel;
+            document.getElementById('cs-title').textContent = toLvl.title;
+            document.getElementById('cs-story').textContent = toLvl.cutsceneStory;
+            document.getElementById('cs-dest-icon').textContent = toLvl.icon;
+            document.getElementById('cs-dest-mini-icon').textContent = toLvl.icon;
+
+            // Semula animasi pulau & bot
+            const fromEl = document.getElementById('cs-from-island');
+            fromEl.querySelector('div').textContent = fromLvl.icon;
+            fromEl.classList.remove('cutscene-island-out');
+            void fromEl.offsetWidth;
+            fromEl.classList.add('cutscene-island-out');
+
+            const toEl = document.getElementById('cs-to-island');
+            toEl.classList.remove('cutscene-island-in');
+            void toEl.offsetWidth;
+            toEl.classList.add('cutscene-island-in');
+
+            const boatMover = document.getElementById('cs-boat-mover');
+            document.getElementById('cs-boat-art').innerHTML = SVG_ART.kikoBoat();
+            boatMover.classList.remove('cutscene-sail-move');
+            void boatMover.offsetWidth;
+            boatMover.classList.add('cutscene-sail-move');
+
+            const bar = document.getElementById('cs-progress-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '5%';
+            void bar.offsetWidth;
+            bar.style.transition = 'width 2.3s ease-out';
+            bar.style.width = '100%';
+
+            const goBtn = document.getElementById('cs-go-btn');
+            goBtn.textContent = '⛵ Sedang Berlayar...';
+            goBtn.classList.remove('anim-pulse-gold');
+
+            SoundFX.sail();
+
+            if (this.autoTimer) clearTimeout(this.autoTimer);
+            this.autoTimer = setTimeout(() => {
+                goBtn.textContent = `⚓ Mendarat di ${toLvl.title}!`;
+                goBtn.classList.add('anim-pulse-gold');
+                FX.confetti(18);
+            }, 2250);
+        },
+
+        finishNow() {
+            if (this.autoTimer) { clearTimeout(this.autoTimer); this.autoTimer = null; }
+            document.getElementById('screen-cutscene').classList.add('hidden');
+            Game.startLevel(this.targetLevelId);
+        }
+    };
+
     const App = {
+        isCrossing: false,
+
         init() {
             loadState();
             document.getElementById('home-mascot-slot').innerHTML = SVG_ART.kiko('happy');
             document.getElementById('map-mascot-mini').innerHTML = SVG_ART.kiko('happy');
+            document.getElementById('map-kiko-token').innerHTML = SVG_ART.kikoBoat();
             this.refreshAllUI();
             this.goTo('home');
         },
@@ -1435,7 +2287,8 @@
         goTo(screenName) {
             SoundFX.click();
             Game.stopAllLoops();
-            ['home', 'map', 'game', 'result', 'shop', 'badges'].forEach(id => {
+            this.isCrossing = false;
+            ['home', 'map', 'cutscene', 'game', 'result', 'shop', 'badges'].forEach(id => {
                 document.getElementById('screen-' + id).classList.add('hidden');
             });
             document.getElementById('screen-' + screenName).classList.remove('hidden');
@@ -1453,46 +2306,181 @@
             document.getElementById('home-total-score').textContent = State.totalScore;
             document.getElementById('map-coins').textContent = State.coins;
             document.getElementById('shop-coins').textContent = State.coins;
+            const sub = document.getElementById('map-progress-sub');
+            if (sub) sub.textContent = `Pulau Dibuka: ${State.unlockedLevel}/${LEVELS.length}`;
         },
 
-        renderMap() {
+        // Paparkan Peta Lautan Pulau-ke-Pulau (1 Tahap = 1 Pulau)
+        renderMap(skipScroll = false) {
             const container = document.getElementById('map-levels-container');
+            const svg = document.getElementById('map-paths-svg');
+            const decor = document.getElementById('map-decor-layer');
             container.innerHTML = '';
 
-            // Cari tahap pertama yang belum dapat 3 bintang sebagai cadangan
-            const nextRec = LEVELS.find(l => (State.stars[l.id] || 0) < 3)?.id || 1;
+            // 1. Lukis laluan jambatan/pelayaran melengkung di antara pulau 1 hingga 10
+            let pathsHtml = '';
+            for (let i = 0; i < LEVELS.length - 1; i++) {
+                const a = ISLAND_COORDS[i];
+                const b = ISLAND_COORDS[i + 1];
+                const midY = (a.y + b.y) / 2;
+                const ctrlX = (i % 2 === 0) ? 84 : 16;
+                const isUnlockedRoute = (i + 2) <= State.unlockedLevel;
+                const d = `M ${a.x} ${a.y} Q ${ctrlX} ${midY} ${b.x} ${b.y}`;
 
+                // Bayang laluan laut
+                pathsHtml += `<path d="${d}" fill="none" stroke="rgba(12,74,110,0.22)" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+                // Garis putus-putus laluan (Emas bercahaya jika sudah dibuka, putih pudar jika terkunci)
+                pathsHtml += `<path d="${d}" fill="none" stroke="${isUnlockedRoute ? '#fde047' : 'rgba(255,255,255,0.45)'}" stroke-width="${isUnlockedRoute ? '5' : '4'}" stroke-dasharray="10 10" stroke-linecap="round" vector-effect="non-scaling-stroke" class="${isUnlockedRoute ? 'sea-path-active' : ''}"/>`;
+            }
+            svg.innerHTML = pathsHtml;
+
+            // 2. Hiasan lautan comel (ikan lumba-lumba, awan, ombak kecil)
+            decor.innerHTML = [
+                { icon: '🐬', left: '78%', top: '125px' },
+                { icon: '☁️', left: '12%', top: '230px' },
+                { icon: '🐳', left: '76%', top: '435px' },
+                { icon: '🐚', left: '10%', top: '575px' },
+                { icon: '🐙', left: '80%', top: '715px' },
+                { icon: '☁️', left: '14%', top: '870px' },
+                { icon: '🐬', left: '80%', top: '1030px' },
+                { icon: '⚓', left: '14%', top: '1180px' },
+                { icon: '🌟', left: '82%', top: '1360px' }
+            ].map(d => `<div class="absolute text-2xl opacity-60 anim-float" style="left:${d.left}; top:${d.top};">${d.icon}</div>`).join('');
+
+            // 3. Bina 10 Pulau Comel (1 Tahap = 1 Pulau)
             LEVELS.forEach((lvl, idx) => {
+                const pos = ISLAND_COORDS[idx];
                 const earned = State.stars[lvl.id] || 0;
-                const starHtml = [1, 2, 3].map(s =>
-                    `<span class="${s <= earned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} inline-block text-lg">⭐</span>`
-                ).join('');
-                const isRec = lvl.id === nextRec;
-                const alignClass = idx % 2 === 0 ? 'mr-3' : 'ml-3';
+                const isUnlocked = lvl.id <= State.unlockedLevel;
+                const isCleared = earned >= 1;
+                const isCurrent = lvl.id === State.currentIsland;
+                const isNextGoal = lvl.id === State.unlockedLevel && !isCleared;
 
-                const card = document.createElement('button');
-                card.onclick = () => Game.startLevel(lvl.id);
-                card.className = `btn-3d ${alignClass} relative text-left bg-gradient-to-r ${lvl.color} ${lvl.border} rounded-3xl p-4 text-white shadow-md flex items-center gap-3.5`;
-                card.innerHTML = `
-                    ${isRec ? '<span class="absolute -top-2.5 right-4 bg-yellow-300 text-amber-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow border border-amber-400 anim-bounce">✨ MAIN INI!</span>' : ''}
-                    <div class="w-14 h-14 bg-white/25 backdrop-blur rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-inner">
-                        ${lvl.icon}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="bg-black/20 text-[10px] font-bold px-2 py-0.5 rounded-full">TAHAP ${lvl.id}</span>
-                            <span class="bg-white/25 text-[10px] font-bold px-2 py-0.5 rounded-full truncate">${lvl.minigameLabel}</span>
+                const starHtml = [1, 2, 3].map(s =>
+                    `<span class="${s <= earned ? 'opacity-100' : 'opacity-30 grayscale'} text-xs">⭐</span>`
+                ).join('');
+
+                const node = document.createElement('button');
+                node.id = `island-node-${lvl.id}`;
+                node.onclick = () => this.onIslandTap(lvl.id);
+                node.style.left = `${pos.x}%`;
+                node.style.top = `${pos.y}px`;
+                node.style.transform = 'translate(-50%, -50%)';
+                node.className = `absolute flex flex-col items-center group focus:outline-none ${isUnlocked ? 'cursor-pointer' : 'cursor-not-allowed'}`;
+
+                node.innerHTML = `
+                    ${isNextGoal ? '<div class="island-ripple"></div>' : ''}
+                    <!-- Lencana Tahap & Bendera Siap -->
+                    <div class="relative flex flex-col items-center">
+                        ${isCleared ? '<span class="absolute -top-4 -right-2 text-lg drop-shadow anim-wiggle" title="Pulau Diselesaikan!">🚩</span>' : ''}
+                        ${isNextGoal ? '<span class="mb-1 bg-yellow-300 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow border border-amber-500 anim-bounce whitespace-nowrap">✨ PULAU SETERUSNYA!</span>' : ''}
+
+                        <!-- Bentuk Pulau SVG (Pasir + Rumput + Ikon Mercu Tanda) -->
+                        <div class="relative w-[114px] h-[78px] flex items-center justify-center transition-transform duration-150 ${isUnlocked ? 'group-active:scale-95' : 'grayscale opacity-75'}">
+                            <svg viewBox="0 0 130 90" class="w-full h-full drop-shadow-lg">
+                                <!-- Air cetek sekeliling pulau -->
+                                <ellipse cx="65" cy="62" rx="60" ry="24" fill="#67e8f9" opacity="0.55"/>
+                                <!-- Pantai pasir keemasan -->
+                                <ellipse cx="65" cy="58" rx="52" ry="22" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+                                <!-- Daratan pulau mengikut warna tema tahap -->
+                                <ellipse cx="65" cy="50" rx="42" ry="18" fill="${lvl.islandTop}" stroke="#ffffff" stroke-width="2.5"/>
+                            </svg>
+                            <!-- Ikon Pulau di tengah -->
+                            <div class="absolute top-1.5 flex flex-col items-center">
+                                <span class="text-3xl drop-shadow-sm">${isUnlocked ? lvl.icon : '🔒'}</span>
+                            </div>
+                            <!-- Nombor Tahap -->
+                            <span class="absolute -left-1 top-2 w-7 h-7 rounded-full ${isCleared ? 'bg-emerald-500' : (isUnlocked ? 'bg-amber-400 text-amber-950' : 'bg-slate-500')} text-white border-2 border-white font-extrabold text-xs flex items-center justify-center shadow">
+                                ${lvl.id}
+                            </span>
                         </div>
-                        <h3 class="text-base font-bold leading-tight mt-1 truncate">${lvl.title}</h3>
-                        <p class="text-[11px] text-white/90 font-medium truncate">${lvl.topic}</p>
-                        <div class="mt-1 flex items-center gap-0.5">${starHtml}</div>
-                    </div>
-                    <div class="w-9 h-9 bg-white text-slate-800 rounded-full flex items-center justify-center font-bold shadow shrink-0">
-                        ▶
+
+                        <!-- Papan Nama Pulau & Bintang -->
+                        <div class="-mt-1.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-2xl shadow-md border-2 ${isCurrent ? 'border-amber-400' : (isUnlocked ? 'border-sky-200' : 'border-slate-300')} text-center max-w-[144px]">
+                            <div class="text-[11px] font-extrabold text-sky-950 leading-tight truncate">${lvl.title}</div>
+                            <div class="text-[9px] font-bold text-slate-500 truncate">${lvl.minigameLabel}</div>
+                            <div class="flex items-center justify-center gap-0.5 mt-0.5">${starHtml}</div>
+                        </div>
                     </div>
                 `;
-                container.appendChild(card);
+                container.appendChild(node);
             });
+
+            // 4. Letakkan Bot Kapten Kiko pada pulau semasa
+            this.positionKikoToken(State.currentIsland, false);
+
+            // 5. Skrol automatik ke pulau semasa supaya sentiasa kelihatan di skrin potret
+            if (!skipScroll) {
+                const scroller = document.getElementById('map-scroll-container');
+                const curPos = ISLAND_COORDS[(State.currentIsland || 1) - 1] || ISLAND_COORDS[0];
+                setTimeout(() => {
+                    scroller.scrollTo({ top: Math.max(0, curPos.y - 220), behavior: 'smooth' });
+                }, 80);
+            }
+        },
+
+        positionKikoToken(islandId, smooth = true) {
+            const token = document.getElementById('map-kiko-token');
+            const pos = ISLAND_COORDS[islandId - 1] || ISLAND_COORDS[0];
+            if (!smooth) token.style.transition = 'none';
+            else token.style.transition = 'left 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95)';
+            // Letakkan bot di sebelah tepi pulau (di atas air) supaya tidak menutup teks
+            const offsetX = pos.x < 50 ? pos.x + 17 : pos.x - 17;
+            token.style.left = `${offsetX}%`;
+            token.style.top = `${pos.y - 10}px`;
+            if (!smooth) void token.offsetWidth;
+        },
+
+        onIslandTap(targetId) {
+            if (this.isCrossing) return;
+            if (targetId > State.unlockedLevel) {
+                SoundFX.wrong();
+                this.showDialog({
+                    icon: '🔒',
+                    title: `Pulau ${targetId} Masih Terkunci!`,
+                    body: `Selesaikan <b>Pulau ${targetId - 1}</b> dahulu sekurang-kurangnya 1 bintang supaya Kiko boleh belayar merentasi lautan ke sini! ⛵`,
+                    buttons: [{ label: 'Baiklah Kiko! 💪', cls: 'bg-sky-500 border-sky-700 text-white' }]
+                });
+                return;
+            }
+            this.crossToIslandAndPlay(targetId);
+        },
+
+        // Animasi Bot Kiko Menyeberang Pulau-ke-Pulau di Peta -> Cutscene -> Main!
+        crossToIslandAndPlay(targetId) {
+            if (this.isCrossing) return;
+            const fromId = State.currentIsland || 1;
+            const targetLvl = LEVELS.find(l => l.id === targetId);
+            if (!targetLvl) return;
+
+            this.isCrossing = true;
+            const banner = document.getElementById('map-banner-text');
+            if (banner) {
+                banner.innerHTML = `<span class="font-bold text-amber-600 block">⛵ Kiko sedang berlayar ke Pulau ${targetId}!</span>Bersedia menuju ke ${targetLvl.title}...`;
+            }
+
+            // Skrol peta mengikuti pergerakan bot Kiko
+            const scroller = document.getElementById('map-scroll-container');
+            const destPos = ISLAND_COORDS[targetId - 1];
+            scroller.scrollTo({ top: Math.max(0, destPos.y - 220), behavior: 'smooth' });
+
+            if (fromId !== targetId) {
+                SoundFX.unlock();
+                this.positionKikoToken(targetId, true);
+                State.currentIsland = targetId;
+                saveState();
+                // Tunggu bot Kiko selesai menyeberangi lautan di peta, kemudian mainkan Cutscene!
+                setTimeout(() => {
+                    this.isCrossing = false;
+                    Cutscene.play(fromId, targetId);
+                }, 1250);
+            } else {
+                SoundFX.click();
+                setTimeout(() => {
+                    this.isCrossing = false;
+                    Cutscene.play(fromId, targetId);
+                }, 260);
+            }
         },
 
         renderShop() {
@@ -1636,10 +2624,13 @@
             this.level = LEVELS.find(l => l.id === levelId);
             if (!this.level) return;
 
+            State.currentIsland = levelId;
+            saveState();
+
             this.qIndex = 0;
             this.score = 0;
             this.correctCount = 0;
-            this.hearts = 3;
+            this.hearts = 4;
             this.combo = 0;
             this.doubleActive = false;
             this.stageLocked = false;
@@ -1648,12 +2639,12 @@
                 : this.level.questions.length;
 
             // Papar skrin permainan
-            ['home', 'map', 'result', 'shop', 'badges'].forEach(id =>
+            ['home', 'map', 'cutscene', 'result', 'shop', 'badges'].forEach(id =>
                 document.getElementById('screen-' + id).classList.add('hidden')
             );
             document.getElementById('screen-game').classList.remove('hidden');
 
-            document.getElementById('hud-level-name').textContent = `Tahap ${this.level.id}: ${this.level.title}`;
+            document.getElementById('hud-level-name').textContent = `Pulau ${this.level.id}: ${this.level.title}`;
             this.updateHUD();
             this.loadStep();
         },
@@ -1668,29 +2659,40 @@
         },
 
         nextLevel() {
-            const nextId = this.level ? this.level.id + 1 : 1;
-            if (nextId <= LEVELS.length) this.startLevel(nextId);
-            else App.goTo('map');
+            const fromId = this.level ? this.level.id : 1;
+            const nextId = fromId + 1;
+            if (nextId <= LEVELS.length && nextId <= State.unlockedLevel) {
+                // Tunjukkan peta dahulu supaya pemain nampak bot Kiko menyeberang ke pulau baharu, diikuti Cutscene!
+                State.currentIsland = fromId;
+                App.goTo('map');
+                setTimeout(() => {
+                    App.crossToIslandAndPlay(nextId);
+                }, 380);
+            } else {
+                App.goTo('map');
+            }
         },
 
         updateHUD() {
             document.getElementById('hud-score').textContent = this.score;
-            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, this.hearts)) + '🤍'.repeat(Math.max(0, 3 - this.hearts));
-
-            const comboEl = document.getElementById('hud-combo');
-            if (this.combo >= 2) {
-                comboEl.classList.remove('hidden');
-                comboEl.textContent = `🔥 x${this.combo}`;
-            } else {
-                comboEl.classList.add('hidden');
-            }
-
-            document.getElementById('hud-2x-badge').classList.toggle('hidden', !this.doubleActive);
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, this.hearts)) + '🤍'.repeat(Math.max(0, 4 - this.hearts));
 
             const stepNum = Math.min(this.qIndex + 1, this.totalSteps);
             const stepLabel = this.level.minigame === 'memory' ? 'Pusingan' : 'Soalan';
             document.getElementById('hud-progress-text').textContent = `${stepLabel} ${stepNum}/${this.totalSteps}`;
             document.getElementById('hud-progress-bar').style.width = `${(stepNum / this.totalSteps) * 100}%`;
+
+            const comboEl = document.getElementById('hud-combo');
+            if (this.combo >= 2) {
+                comboEl.textContent = `🔥 x${this.combo}`;
+                comboEl.classList.remove('hidden');
+            } else {
+                comboEl.classList.add('hidden');
+            }
+
+            const doubleEl = document.getElementById('hud-2x-badge');
+            if (this.doubleActive) doubleEl.classList.remove('hidden');
+            else doubleEl.classList.add('hidden');
 
             // Kemas kini bilangan & status Power-Up
             ['fifty', 'freeze', 'double', 'hint'].forEach(k => {
@@ -2328,19 +3330,25 @@
 
         finishLevel() {
             this.stopAllLoops();
-            const acc = Math.round((this.correctCount / this.totalSteps) * 100);
+            const acc = this.totalSteps > 0 ? Math.round((this.correctCount / this.totalSteps) * 100) : 0;
             let earnedStars = 0;
-            if (acc >= 90) earnedStars = 3;
-            else if (acc >= 60) earnedStars = 2;
-            else if (acc >= 30 || this.correctCount >= 1) earnedStars = 1;
+            if (this.hearts > 0 && acc >= 50) {
+                if (acc >= 90) earnedStars = 3;
+                else if (acc >= 70) earnedStars = 2;
+                else earnedStars = 1;
+            }
+            const coinsEarned = Math.max(10, Math.round(this.score / 10));
 
-            const coinsEarned = Math.max(15, Math.round(this.score / 10));
-
-            // Simpan kemajuan ke State
+            // Simpan kemajuan ke State & buka pulau seterusnya jika lulus!
             State.coins += coinsEarned;
             State.totalScore += this.score;
             if (earnedStars > (State.stars[this.level.id] || 0)) {
                 State.stars[this.level.id] = earnedStars;
+            }
+            let newlyUnlocked = false;
+            if (earnedStars >= 1 && this.level.id < LEVELS.length && State.unlockedLevel < this.level.id + 1) {
+                State.unlockedLevel = this.level.id + 1;
+                newlyUnlocked = true;
             }
             saveState();
 
@@ -2353,9 +3361,11 @@
             document.getElementById('res-title').textContent = earnedStars === 3
                 ? 'CEMERLANG! 👑'
                 : (isSuccess ? 'TAHNIAH ADIK! 🎉' : 'JANGAN PUTUS ASA! 💪');
-            document.getElementById('res-subtitle').textContent = earnedStars === 3
-                ? `Kamu telah menguasai ${this.level.title} dengan sempurna!`
-                : `Teruskan berlatih ${this.level.topic} bersama Kiko!`;
+            document.getElementById('res-subtitle').textContent = newlyUnlocked
+                ? `🎉 Pulau ${this.level.id + 1} kini dibuka! Kiko sedia berlayar menyeberangi lautan!`
+                : (earnedStars === 3
+                    ? `Kamu telah menguasai ${this.level.title} dengan sempurna!`
+                    : `Teruskan berlatih ${this.level.topic} bersama Kiko!`);
 
             document.getElementById('res-stars').innerHTML = [1, 2, 3].map(s =>
                 `<span class="${s <= earnedStars ? 'scale-110 drop-shadow' : 'opacity-25 grayscale'} transition">${'⭐'}</span>`
@@ -2366,12 +3376,15 @@
             document.getElementById('res-coins').textContent = `+${coinsEarned} 🪙`;
 
             const nextBtn = document.getElementById('btn-next-level');
-            if (this.level.id >= LEVELS.length) {
-                nextBtn.textContent = '🏆 Lihat Lencana Saya';
+            if (this.level.id >= LEVELS.length && isSuccess) {
+                nextBtn.textContent = '🏆 Lihat Semua Lencana Juara!';
                 nextBtn.onclick = () => App.goTo('badges');
-            } else {
-                nextBtn.textContent = `Tahap ${this.level.id + 1} Seterusnya ➡️`;
+            } else if (isSuccess && this.level.id < LEVELS.length) {
+                nextBtn.textContent = `⛵ Belayar ke Pulau ${this.level.id + 1} ➡️`;
                 nextBtn.onclick = () => Game.nextLevel();
+            } else {
+                nextBtn.textContent = '🔄 Cuba Semula Pulau Ini';
+                nextBtn.onclick = () => Game.replayLevel();
             }
 
             if (isSuccess) {
